@@ -23,14 +23,16 @@ const categoryColor: Record<string, string> = {
 export default function RecommendationCard({ recommendations }: RecommendationCardProps) {
   if (recommendations.length === 0) {
     return (
-      <div className="rounded-2xl border border-cream-dark bg-white/50 p-6 text-center">
-        <p className="text-ink-light">No additional product recommendations at this time.</p>
+      <div className="rounded-2xl border border-cream-dark bg-white/50 p-8 text-center">
+        <SparkleIcon size={32} color="#D4A853" className="mx-auto mb-3" />
+        <p className="font-semibold text-ink-light">No additional recommendations</p>
+        <p className="mt-1 text-sm text-ink-light/60">Your routine covers all the essentials.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {recommendations.map((rec, i) => (
         <div
           key={i}
@@ -41,13 +43,21 @@ export default function RecommendationCard({ recommendations }: RecommendationCa
             title={rec.product_name}
             defaultOpen={i === 0}
           >
-            <div className="flex items-start gap-3">
-              <SparkleIcon size={20} color="#D4A853" />
-              <div>
+            <div className="space-y-3">
+              {/* Category badge */}
+              <div className="flex items-center gap-2">
+                <SparkleIcon size={18} color="#D4A853" />
                 <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${categoryColor[rec.category] || "bg-gray-100 text-gray-700"}`}>
                   {rec.category}
                 </span>
-                <p className="mt-2 text-sm text-ink-light">{rec.reason}</p>
+              </div>
+
+              {/* Why it's recommended */}
+              <div>
+                <h5 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-ink-light/60">
+                  Why this works for you
+                </h5>
+                <p className="text-sm leading-relaxed text-ink-light">{rec.reason}</p>
               </div>
             </div>
           </Accordion>

@@ -16,7 +16,7 @@ export default function OrderCard({ amOrder, pmOrder }: OrderCardProps) {
   return (
     <div>
       {/* Tab buttons */}
-      <div className="mb-5 flex gap-2">
+      <div className="mb-6 flex gap-2">
         <button
           onClick={() => setActiveTab("am")}
           className={`btn-press rounded-xl px-5 py-2.5 text-sm font-semibold transition-all ${
@@ -40,27 +40,47 @@ export default function OrderCard({ amOrder, pmOrder }: OrderCardProps) {
       </div>
 
       {items.length === 0 ? (
-        <p className="text-sm text-ink-light">No products for this routine.</p>
+        <div className="rounded-2xl border border-cream-dark bg-white/50 p-8 text-center">
+          <p className="text-ink-light">No products for this routine.</p>
+        </div>
       ) : (
         <>
           {/* Visual layer stack */}
-          <RoutineLayerStack items={items} />
+          <div className="mb-6">
+            <RoutineLayerStack items={items} />
+          </div>
 
-          {/* Detailed list */}
-          <div className="space-y-2">
+          {/* Detailed step-by-step list */}
+          <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-ink-light/60">
+            Step-by-step breakdown
+          </h3>
+
+          <div className="space-y-3">
             {items.map((item, i) => (
               <div
                 key={i}
-                className="card-hover flex items-start gap-3 rounded-2xl border border-cream-dark bg-white p-4 shadow-sm animate-slide-up"
+                className="card-hover rounded-2xl border border-cream-dark bg-white p-5 shadow-sm animate-slide-up"
                 style={{ animationDelay: `${i * 80}ms`, animationFillMode: "both" }}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blush-light text-sm font-bold text-blush-dark">
-                  {item.step}
-                </span>
-                <div>
-                  <p className="font-semibold text-ink">{item.product_name}</p>
-                  <p className="text-xs text-ink-light">{item.category}</p>
-                  <p className="mt-1 text-sm text-ink-light">{item.reason}</p>
+                <div className="flex items-start gap-4">
+                  {/* Step number */}
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blush-light text-sm font-bold text-blush-dark">
+                    {item.step}
+                  </span>
+
+                  {/* Product info */}
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-base font-bold text-ink">{item.product_name}</h4>
+                      <span className="rounded-full bg-cream px-2 py-0.5 text-[10px] font-semibold uppercase text-ink-light">
+                        {item.category}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 text-sm leading-relaxed text-ink-light">
+                      {item.reason}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}

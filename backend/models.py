@@ -46,6 +46,19 @@ class Recommendation(BaseModel):
     link: Optional[str] = None
 
 
+class ExtractProductRequest(BaseModel):
+    image_base64: Optional[str] = None  # base64-encoded image
+    url: Optional[str] = None  # product page URL
+
+
+class ExtractedProduct(BaseModel):
+    name: str
+    brand: str
+    category: str
+    usage: str
+    ingredients: Optional[str] = None
+
+
 class RoutineAnalysis(BaseModel):
     conflicts: list[Conflict]
     suggested_order_am: list[OrderedProduct]

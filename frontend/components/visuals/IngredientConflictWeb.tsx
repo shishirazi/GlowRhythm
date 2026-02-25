@@ -7,91 +7,137 @@ interface IngredientConflictWebProps {
   conflicts: Conflict[];
 }
 
-const severityColor: Record<string, string> = {
-  high: "#ef4444",
-  medium: "#f59e0b",
-  low: "#22c55e",
+const severityColor: Record<string, { stroke: string; fill: string; label: string }> = {
+  high:   { stroke: "#ef4444", fill: "#fef2f2", label: "High" },
+  medium: { stroke: "#f59e0b", fill: "#fffbeb", label: "Med" },
+  low:    { stroke: "#22c55e", fill: "#f0fdf4", label: "Low" },
 };
 
 export default function IngredientConflictWeb({ conflicts }: IngredientConflictWebProps) {
-  const [visibleNodes, setVisibleNodes] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(0);
 
-  // Collect unique product names
+  useEffect(() => {
+    if (conflicts.length === 0) return;
+    setVisibleCount(0);
+    let i = 0;
+    const interval = setInterval(() => {
+      i++;
+      setVisibleCount(i);
+      if (i >= conflicts.length) clearInterval(interval);
+    }, 250);
+    return () => clearInterval(interval);
+  }, [conflicts.length]);
+
+  if (conflicts.length === 0) return null;
+
+  // Collect unique products and assign colors
   const products = Array.from(
     new Set(conflicts.flatMap((c) => [c.product_a, c.product_b]))
   );
 
-  const nodeCount = products.length;
+  const productColors = [
+    "#2D6A4F", "#7C3AED", "#0891B2", "#D97706", "#DC2626",
+    "#4F46E5", "#059669", "#DB2777", "#6D28D9", "#CA8A04",
+  ];
 
-  useEffect(() => {
-    if (nodeCount === 0) return;
-    setVisibleNodes(0);
-    let i = 0;
-    const interval = setInterval(() => {
-      i++;
-      setVisibleNodes(i);
-      if (i >= nodeCount) clearInterval(interval);
-    }, 300);
-    return () => clearInterval(interval);
-  }, [nodeCount]);
+  const getProductColor = (name: string) =>
+    productColors[products.indexOf(name) % productColors.length];
 
-  if (conflicts.length === 0) return null;
+  // Layout: products on left column, conflicts as connections on right
+  const nodeSpacing = 56;
+  const leftX = 20;
+  const rightArea = 280;
+  const svgHeight = Math.max(200, products.length * nodeSpacing + 40);
+  const svgWidth = 400;
 
-  // Position nodes in a circle
-  const cx = 200;
-  const cy = 150;
-  const radius = 100;
-  const nodePositions = products.map((_, i) => {
-    const angle = (2 * Math.PI * i) / nodeCount - Math.PI / 2;
-    return {
-      x: cx + radius * Math.cos(angle),
-      y: cy + radius * Math.sin(angle),
-    };
-  });
+  const productY = (name: string) => {
+    const idx = products.indexOf(name);
+    return 30 + idx * nodeSpacing;
+  };
 
   return (
-    <div className="mb-6 rounded-2xl border border-cream-dark bg-white p-4 shadow-sm">
-      <h4 className="mb-3 text-sm font-semibold text-ink-light">Conflict Map</h4>
-      <svg viewBox="0 0 400 300" className="w-full" style={{ maxHeight: 260 }}>
-        {/* Edges (conflicts) */}
+    <div className="mb-6 rounded-2xl border border-cream-dark bg-white p-5 shadow-sm">
+      <h4 className="mb-4 text-sm font-semibold text-ink">Conflict Map</h4>
+
+      <svg
+        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+        className="w-full"
+        style={{ maxHeight: Math.min(svgHeight, 400) }}
+      >
+        {/* Conflict connections */}
         {conflicts.map((c, i) => {
-          const ai = products.indexOf(c.product_a);
-          const bi = products.indexOf(c.product_b);
-          if (ai === -1 || bi === -1) return null;
-          if (ai >= visibleNodes || bi >= visibleNodes) return null;
-          const a = nodePositions[ai];
-          const b = nodePositions[bi];
+          if (i >= visibleCount) return null;
+          const severity = severityColor[c.severity] || severityColor.medium;
+          const y1 = productY(c.product_a);
+          const y2 = productY(c.product_b);
+          const curveX = rightArea - 20 - i * 18;
+
           return (
-            <line
-              key={`edge-${i}`}
-              x1={a.x}
-              y1={a.y}
-              x2={b.x}
-              y2={b.y}
-              stroke={severityColor[c.severity] || "#ef4444"}
-              strokeWidth={2}
-              strokeDasharray={c.severity === "low" ? "6 3" : undefined}
-              opacity={0.6}
-              className="animate-fade-in"
-            />
+            <g key={`edge-${i}`} className="animate-fade-in">
+              {/* Curved path connecting two products */}
+              <path
+                d={`M ${leftX + 140} ${y1} C ${curveX} ${y1}, ${curveX} ${y2}, ${leftX + 140} ${y2}`}
+                fill="none"
+                stroke={severity.stroke}
+                strokeWidth={2}
+                strokeDasharray={c.severity === "low" ? "6 3" : undefined}
+                opacity={0.5}
+              />
+              {/* Severity badge on the curve midpoint */}
+              <rect
+                x={curveX - 16}
+                y={(y1 + y2) / 2 - 9}
+                width={32}
+                height={18}
+                rx={9}
+                fill={severity.fill}
+                stroke={severity.stroke}
+                strokeWidth={1}
+              />
+              <text
+                x={curveX}
+                y={(y1 + y2) / 2}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill={severity.stroke}
+                fontSize={8}
+                fontWeight={700}
+              >
+                {severity.label}
+              </text>
+            </g>
           );
         })}
 
-        {/* Nodes */}
+        {/* Product nodes */}
         {products.map((name, i) => {
-          if (i >= visibleNodes) return null;
-          const pos = nodePositions[i];
+          const y = productY(name);
+          const color = getProductColor(name);
           return (
-            <g key={`node-${i}`} className="animate-node-in">
-              <circle cx={pos.x} cy={pos.y} r={28} fill="#FDFAF6" stroke="#2D6A4F" strokeWidth={1.5} />
+            <g key={`node-${i}`} className="animate-node-in" style={{ animationDelay: `${i * 150}ms`, animationFillMode: "both" }}>
+              {/* Pill background */}
+              <rect
+                x={leftX}
+                y={y - 14}
+                width={136}
+                height={28}
+                rx={14}
+                fill="white"
+                stroke={color}
+                strokeWidth={1.5}
+              />
+              {/* Color dot */}
+              <circle cx={leftX + 16} cy={y} r={4} fill={color} />
+              {/* Product name */}
               <text
-                x={pos.x}
-                y={pos.y}
-                textAnchor="middle"
+                x={leftX + 26}
+                y={y}
                 dominantBaseline="central"
-                className="fill-ink text-[9px] font-medium"
+                fill="#1A1A2E"
+                fontSize={10}
+                fontWeight={600}
               >
-                {name.length > 14 ? name.slice(0, 12) + "..." : name}
+                {name.length > 16 ? name.slice(0, 14) + "..." : name}
               </text>
             </g>
           );
@@ -99,10 +145,16 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
       </svg>
 
       {/* Legend */}
-      <div className="mt-2 flex items-center gap-4 text-xs text-ink-light">
-        <span className="flex items-center gap-1"><span className="inline-block h-2 w-4 rounded bg-red-500" /> High</span>
-        <span className="flex items-center gap-1"><span className="inline-block h-2 w-4 rounded bg-amber-500" /> Medium</span>
-        <span className="flex items-center gap-1"><span className="inline-block h-2 w-4 rounded border border-dashed border-green-500" /> Low</span>
+      <div className="mt-3 flex items-center gap-4 text-xs text-ink-light">
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2 w-5 rounded-full bg-red-500" /> High risk
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2 w-5 rounded-full bg-amber-500" /> Moderate
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2 w-5 rounded-full border border-green-500 bg-green-100" /> Low
+        </span>
       </div>
     </div>
   );

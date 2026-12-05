@@ -1,24 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand Colors */
-  --color-blush: #F4A6B0;
-  --color-blush-light: #FADCE0;
-  --color-blush-dark: #e8939e;
-  /* Accessible text shade of blush (>= 4.5:1 on white/cream) */
-  --color-blush-deep: #B5485A;
-  --color-forest: #2D6A4F;
-  --color-forest-light: #3D8B6A;
-  --color-forest-dark: #1B4332;
-  --color-gold: #D4A853;
-  --color-gold-light: #E8CC8A;
-  --color-cream: #FDFAF6;
-  --color-cream-dark: #f0e8df;
-  --color-ink: #1A1A2E;
-  --color-ink-light: #4A4A5E;
+  /* Brand colours: deep teal, teal, coral, rose, cream */
+  --color-deep: #143649;
+  --color-teal: #346174;
+  --color-coral: #CB434E;
+  --color-coral-dark: #B23642;
+  --color-rose: #DE979A;
+  /* Legacy token names, remapped to the new palette */
+  --color-blush: #DE979A;
+  --color-blush-light: #F3DAD8;
+  --color-blush-dark: #D4878A;
+  --color-blush-deep: #B23642;
+  --color-forest: #346174;
+  --color-forest-light: #3F7489;
+  --color-forest-dark: #143649;
+  --color-gold: #CB434E;
+  --color-gold-light: #EBC0BE;
+  --color-cream: #F6EFE4;
+  --color-cream-dark: #E9DFD0;
+  --color-ink: #143649;
+  --color-ink-light: #3E5A69;
 
   /* Fonts */
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Libre Franklin", system-ui, -apple-system, sans-serif;
+  --font-display: "Gilda Display", Georgia, serif;
 
   /* Animations */
   --animate-float: float 6s ease-in-out infinite;
@@ -124,15 +130,63 @@
 
 /* Base styles */
 body {
-  background-color: #FDFAF6;
-  color: #1A1A2E;
+  background-color: #F6EFE4;
+  color: #143649;
 }
 
 /* Hero gradient background */
 .hero-gradient {
-  background: linear-gradient(135deg, #FADCE0 0%, #FDFAF6 35%, #d4edda 70%, #FDFAF6 100%);
+  background: linear-gradient(135deg, #F3DAD8 0%, #F6EFE4 35%, #DCE6EA 70%, #F6EFE4 100%);
   background-size: 300% 300%;
   animation: gradient-shift 12s ease-in-out infinite;
+}
+
+h1 { font-family: var(--font-display); font-weight: 400; }
+
+/* ---------- Home banner: day-to-night sky (22s loop) ---------- */
+.sky-cycle { animation: sky-cycle 22s linear infinite; background-color: #F6EFE4; color: #143649; }
+@keyframes sky-cycle {
+  0% { background-color: #DE979A; color: #143649; }
+  10%, 36% { background-color: #F6EFE4; color: #143649; }
+  44% { background-color: #CB434E; color: #143649; }
+  47% { color: #F6EFE4; }
+  52% { background-color: #346174; color: #F6EFE4; }
+  60%, 88% { background-color: #143649; color: #F6EFE4; }
+  96% { color: #F6EFE4; }
+  100% { background-color: #DE979A; color: #143649; }
+}
+.sky-sun { animation: sky-sun 22s linear infinite; }
+@keyframes sky-sun {
+  0% { transform: rotate(-80deg); opacity: 1; }
+  46% { transform: rotate(80deg); opacity: 1; }
+  46.5% { opacity: 0; }
+  47%, 99.5% { transform: rotate(-80deg); opacity: 0; }
+  100% { transform: rotate(-80deg); opacity: 1; }
+}
+.sky-moon { opacity: 0; animation: sky-moon 22s linear infinite; }
+@keyframes sky-moon {
+  0%, 49% { transform: rotate(-80deg); opacity: 0; }
+  50% { transform: rotate(-80deg); opacity: 1; }
+  97% { transform: rotate(80deg); opacity: 1; }
+  98%, 100% { transform: rotate(80deg); opacity: 0; }
+}
+.sky-stars { opacity: 0; animation: sky-stars 22s linear infinite; }
+@keyframes sky-stars { 0%, 50% { opacity: 0; } 60%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.sky-star { animation: twinkle 4s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.sky-am { animation: sky-am 22s linear infinite; }
+@keyframes sky-am { 0%, 3% { opacity: 0; transform: translateY(8px); } 8%, 40% { opacity: 1; transform: none; } 45%, 100% { opacity: 0; transform: translateY(-8px); } }
+.sky-pm { opacity: 0; animation: sky-pm 22s linear infinite; }
+@keyframes sky-pm { 0%, 52% { opacity: 0; transform: translateY(8px); } 58%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: translateY(-8px); } }
+.sky-btn { animation: sky-btn 22s linear infinite; }
+@keyframes sky-btn { 0%, 45% { box-shadow: none; } 50%, 92% { box-shadow: 0 0 0 2px #F6EFE4; } 100% { box-shadow: none; } }
+.wave { position: absolute; left: 0; bottom: 0; width: 200%; display: block; animation: wave-roll 20s linear infinite; }
+@keyframes wave-roll { to { transform: translateX(-50%); } }
+
+/* Reduced motion: hold the daytime view */
+@media (prefers-reduced-motion: reduce) {
+  .sky-cycle, .sky-sun, .sky-moon, .sky-stars, .sky-star, .sky-am, .sky-pm, .sky-btn, .wave { animation: none !important; }
+  .sky-sun { transform: rotate(0deg); }
 }
 
 /* Button base interaction */
@@ -145,7 +199,7 @@ body {
 
 /* Keyboard focus: clearly visible ring on every interactive element */
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid #2D6A4F;
+  outline: 2px solid #CB434E;
   outline-offset: 2px;
 }
 
@@ -182,4 +236,4 @@ body {
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #e8ddd4; border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: #E2D6C6; border-radius: 3px; }

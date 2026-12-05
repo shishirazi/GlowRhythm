@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import ProductInput from "@/components/ProductInput";
 import RoutineList from "@/components/RoutineList";
 import LoadingAgent from "@/components/LoadingAgent";
-import GlowRithmLogo from "@/components/icons/GlowRithmLogo";
+import HeroSky from "@/components/HeroSky";
 import DropletIcon from "@/components/icons/DropletIcon";
 import ConflictIcon from "@/components/icons/ConflictIcon";
 import OrderIcon from "@/components/icons/OrderIcon";
@@ -26,25 +26,25 @@ const skinTypeIcons: Record<string, { icon: string; label: string; hint: string 
 const FEATURES: { title: string; body: string; icon: ReactNode; tint: string }[] = [
   {
     title: "Conflict check",
-    body: "Spots actives that shouldn't share a routine, like retinol with strong acids.",
+    body: "Tells you which products shouldn't be used together, like retinol and strong acids.",
     icon: <ConflictIcon size={20} color="currentColor" />,
-    tint: "bg-red-50 text-red-600",
+    tint: "bg-coral/10 text-coral-dark",
   },
   {
-    title: "AM / PM order",
-    body: "Puts each product in the right layer, from cleanser to SPF.",
+    title: "Morning and night order",
+    body: "What goes on first, what goes on last, from cleanser to SPF.",
     icon: <OrderIcon size={20} color="currentColor" />,
     tint: "bg-forest/10 text-forest",
   },
   {
     title: "Ingredient research",
-    body: "Plain-language notes on the key actives in your products.",
+    body: "Short, plain notes on the main ingredients in what you own.",
     icon: <SkinLayerIcon size={20} color="currentColor" />,
-    tint: "bg-gold/15 text-[#8a6a1f]",
+    tint: "bg-rose/25 text-deep",
   },
   {
     title: "Recommendations",
-    body: "Suggestions that fill the gaps for your skin type and goals.",
+    body: "Products worth adding for your skin type and goals, if anything's missing.",
     icon: <SparkleIcon size={20} color="currentColor" />,
     tint: "bg-blush-light text-blush-deep",
   },
@@ -80,7 +80,7 @@ function StepHeader({
         )}
       </span>
       <div className="min-w-0">
-        <h2 id={id} className="text-lg font-bold leading-tight text-ink">
+        <h2 id={id} className="font-display text-2xl leading-tight text-ink">
           <span className="sr-only">Step {n}: </span>
           {title}
         </h2>
@@ -109,6 +109,11 @@ export default function Home() {
     const product = products.find((p) => p.id === id);
     setProducts((prev) => prev.filter((p) => p.id !== id));
     if (product) toast(`${product.name} removed`, "info");
+  };
+
+  const scrollToBuild = () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("build")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   };
 
   const toggleGoal = (goal: string) => {
@@ -153,44 +158,18 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen flex-col">
-      {/* Hero */}
-      <section className="hero-gradient relative overflow-hidden px-4 pb-14 pt-14 sm:pb-20 sm:pt-20">
-        {/* Floating decorative cards (hidden on small screens where they collide with text) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden sm:block">
-          <div className="animate-float absolute right-[10%] top-[15%] h-16 w-28 rounded-2xl border border-white/40 bg-white/30 shadow-sm backdrop-blur-sm" />
-          <div className="animate-float-delayed absolute left-[8%] top-[35%] h-12 w-20 rounded-xl border border-white/40 bg-white/30 shadow-sm backdrop-blur-sm" />
-          <div className="animate-float-slow absolute right-[20%] bottom-[20%] h-14 w-24 rounded-2xl border border-white/40 bg-white/30 shadow-sm backdrop-blur-sm" />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-2xl text-center">
-          <div className="mb-5 flex justify-center">
-            <GlowRithmLogo size="lg" />
-          </div>
-          <h1 className="mx-auto max-w-lg text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl">
-            Make every product in your routine work together
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-base text-ink-light">
-            AI-powered analysis that detects ingredient conflicts, perfects your AM/PM order and
-            suggests what your skin is missing.
-          </p>
-          <ol className="mx-auto mt-6 flex max-w-md flex-wrap items-center justify-center gap-x-1.5 gap-y-2 min-[400px]:gap-x-2 text-xs font-semibold text-forest-dark">
-            {["Skin type", "Goals", "Products"].map((label, i) => (
-              <li key={label} className="flex items-center gap-2">
-                <span className="flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 shadow-sm">
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-forest text-[10px] text-white">
-                    {i + 1}
-                  </span>
-                  {label}
-                </span>
-                {i < 2 && <span aria-hidden="true" className="hidden text-forest/50 min-[400px]:inline">→</span>}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <HeroSky onStart={scrollToBuild} />
 
       {/* Form */}
-      <section aria-label="Build your routine" className="mx-auto -mt-6 w-full max-w-2xl px-4">
+      <section id="build" aria-labelledby="build-title" className="mx-auto w-full max-w-2xl scroll-mt-6 px-4 pt-14 sm:pt-20">
+        <div className="mb-8 text-center">
+          <h2 id="build-title" className="font-display text-4xl leading-tight text-ink sm:text-5xl">
+            Plan your routine
+          </h2>
+          <p className="mx-auto mt-3 max-w-md text-base text-ink-light">
+            Three quick steps. It takes about a minute, then the analysis runs for up to a minute more.
+          </p>
+        </div>
         <div className="relative z-10 space-y-4">
           {/* Step 1: Skin type */}
           <fieldset className="rounded-3xl border border-cream-dark bg-white p-5 shadow-sm sm:p-6">
@@ -294,7 +273,7 @@ export default function Home() {
               }`}
             >
               <span className="flex items-center gap-2 text-sm font-semibold">
-                <DropletIcon size={18} color="#2D6A4F" />
+                <DropletIcon size={18} color="#346174" />
                 {products.length ? "Add another product" : "Add your first product"}
               </span>
               {!products.length && (
@@ -317,18 +296,18 @@ export default function Home() {
               onClick={handleAnalyze}
               disabled={!ready}
               aria-describedby="analyze-hint"
-              className="btn-press w-full rounded-2xl bg-blush py-4 text-lg font-bold text-forest-dark shadow-lg transition-all hover:bg-blush-dark hover:shadow-xl disabled:cursor-not-allowed disabled:bg-cream-dark disabled:text-ink-light disabled:shadow-none"
+              className="btn-press w-full rounded-full bg-coral py-4 text-lg font-bold text-white shadow-lg transition-all hover:bg-coral-dark hover:shadow-xl disabled:cursor-not-allowed disabled:bg-cream-dark disabled:text-ink-light disabled:shadow-none"
             >
-              Analyze My Routine
+              Plan my routine
             </button>
             <p id="analyze-hint" aria-live="polite" className="mt-2.5 text-center text-sm text-ink-light">
               {ready ? (
                 <>
-                  Ready to analyze {products.length} product{products.length !== 1 ? "s" : ""}. This can take
+                  Ready to plan around {products.length} product{products.length !== 1 ? "s" : ""}. This can take
                   up to a minute.
                 </>
               ) : (
-                <>To analyze, choose {missingText}.</>
+                <>Before we start, choose {missingText}.</>
               )}
             </p>
           </div>
@@ -337,7 +316,7 @@ export default function Home() {
 
       {/* What you'll get */}
       <section aria-labelledby="features-title" className="mx-auto mt-14 w-full max-w-2xl px-4 sm:mt-20">
-        <h2 id="features-title" className="text-center text-sm font-bold uppercase tracking-wider text-ink-light">
+        <h2 id="features-title" className="font-display text-center text-3xl text-ink">
           What you&apos;ll get
         </h2>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -347,7 +326,7 @@ export default function Home() {
                 {f.icon}
               </span>
               <div className="min-w-0">
-                <h3 className="text-sm font-bold text-ink">{f.title}</h3>
+                <h3 className="font-sans text-sm font-bold text-ink">{f.title}</h3>
                 <p className="mt-0.5 text-sm leading-relaxed text-ink-light">{f.body}</p>
               </div>
             </li>

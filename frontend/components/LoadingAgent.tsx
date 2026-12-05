@@ -5,10 +5,10 @@ import GlowRithmLogo from "@/components/icons/GlowRithmLogo";
 
 const STEPS = [
   "Reading your routine",
-  "Checking conflicts",
-  "Researching ingredients",
-  "Determining order",
-  "Finding recommendations",
+  "Checking what clashes",
+  "Looking up ingredients",
+  "Putting it in order",
+  "Checking what's missing",
 ];
 
 export default function LoadingAgent() {
@@ -44,7 +44,7 @@ export default function LoadingAgent() {
           <GlowRithmLogo size="md" />
         </div>
 
-        <h1 className="text-center text-xl font-bold text-ink">Analyzing your routine</h1>
+        <h1 className="text-center text-3xl text-ink">Working out your routine</h1>
         <p className="mt-1 text-center text-sm text-ink-light">
           This can take up to a minute. Please keep this tab open.
         </p>
@@ -66,10 +66,10 @@ export default function LoadingAgent() {
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center">
                   {done ? (
                     <svg aria-hidden="true" width={20} height={20} viewBox="0 0 20 20" fill="none">
-                      <circle cx={10} cy={10} r={9} fill="#2D6A4F" opacity={0.15} />
+                      <circle cx={10} cy={10} r={9} fill="#346174" opacity={0.15} />
                       <path
                         d="M6 10.5l2.5 2.5 5.5-5.5"
-                        stroke="#2D6A4F"
+                        stroke="#346174"
                         strokeWidth={1.5}
                         strokeLinecap="round"
                         strokeLinejoin="round"

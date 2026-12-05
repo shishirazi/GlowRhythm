@@ -44,7 +44,7 @@ function InsightsList({ insights }: { insights: IngredientInsight[] }) {
   if (insights.length === 0) {
     return (
       <div className="rounded-2xl border border-cream-dark bg-white/50 p-8 text-center">
-        <SkinLayerIcon size={32} color="#D4A853" className="mx-auto mb-3" />
+        <SkinLayerIcon size={32} color="#CB434E" className="mx-auto mb-3" />
         <p className="font-semibold text-ink">No ingredient insights this time</p>
         <p className="mt-1 text-sm text-ink-light">
           Adding ingredient lists to your products gives GlowRithm more to research.
@@ -62,7 +62,7 @@ function InsightsList({ insights }: { insights: IngredientInsight[] }) {
           style={{ animationDelay: `${i * 80}ms`, animationFillMode: "both" }}
         >
           <div className="mb-3 flex items-center gap-2">
-            <SkinLayerIcon size={18} color="#D4A853" />
+            <SkinLayerIcon size={18} color="#CB434E" />
             <h3 className="text-base font-bold text-ink">{insight.ingredient}</h3>
           </div>
 
@@ -135,7 +135,7 @@ export default function ResultsPage() {
       label: "Insights",
       count: analysis.ingredient_insights.length,
       icon: <SkinLayerIcon size={18} color="currentColor" />,
-      color: "text-[#8a6a1f]",
+      color: "text-[#9A2F38]",
     },
     {
       key: "recommendations",
@@ -218,8 +218,8 @@ export default function ResultsPage() {
       <div className="mx-auto max-w-3xl px-4">
         {/* Header section */}
         <section className="pb-8 pt-8 sm:pt-10" aria-labelledby="results-title">
-          <h1 id="results-title" className="text-2xl font-bold text-ink sm:text-3xl">
-            Your Routine Analysis
+          <h1 id="results-title" className="text-4xl text-ink sm:text-5xl">
+            Your routine
           </h1>
           <ul className="mt-3 flex flex-wrap gap-2 text-xs" aria-label="Analysis overview">
             {skinType && (

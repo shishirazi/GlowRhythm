@@ -24,7 +24,7 @@ export default function RecommendationCard({ recommendations }: RecommendationCa
   if (recommendations.length === 0) {
     return (
       <div className="rounded-2xl border border-cream-dark bg-white/50 p-8 text-center">
-        <SparkleIcon size={32} color="#D4A853" className="mx-auto mb-3" />
+        <SparkleIcon size={32} color="#CB434E" className="mx-auto mb-3" />
         <p className="font-semibold text-ink">No additional recommendations</p>
         <p className="mt-1 text-sm text-ink-light">Your routine already covers the essentials for your goals.</p>
       </div>
@@ -46,7 +46,7 @@ export default function RecommendationCard({ recommendations }: RecommendationCa
             <div className="space-y-3">
               {/* Category badge */}
               <div className="flex items-center gap-2">
-                <SparkleIcon size={18} color="#D4A853" />
+                <SparkleIcon size={18} color="#CB434E" />
                 <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${categoryColor[rec.category] || "bg-gray-100 text-gray-700"}`}>
                   {rec.category}
                 </span>

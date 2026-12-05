@@ -61,23 +61,23 @@ export default function SkinProfileRadarChart({
           const r = (maxR / levels) * (li + 1);
           const pts = allGoals.map((_, i) => getPoint(i, r));
           const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ") + "Z";
-          return <path key={li} d={d} fill="none" stroke="#e8ddd4" strokeWidth={0.8} />;
+          return <path key={li} d={d} fill="none" stroke="#E2D6C6" strokeWidth={0.8} />;
         })}
 
         {/* Axis lines */}
         {allGoals.map((_, i) => {
           const p = getPoint(i, maxR);
-          return <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="#e8ddd4" strokeWidth={0.6} />;
+          return <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="#E2D6C6" strokeWidth={0.6} />;
         })}
 
         {/* Filled area */}
-        <path d={filledPath} fill="#F4A6B0" opacity={0.25} stroke="#F4A6B0" strokeWidth={1.5} />
+        <path d={filledPath} fill="#DE979A" opacity={0.25} stroke="#DE979A" strokeWidth={1.5} />
 
         {/* Dots on active goals */}
         {allGoals.map((g, i) => {
           if (!goals.includes(g)) return null;
           const p = getPoint(i, maxR);
-          return <circle key={i} cx={p.x} cy={p.y} r={3} fill="#F4A6B0" />;
+          return <circle key={i} cx={p.x} cy={p.y} r={3} fill="#DE979A" />;
         })}
 
         {/* Labels */}

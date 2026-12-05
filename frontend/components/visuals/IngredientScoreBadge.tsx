@@ -25,7 +25,7 @@ export default function IngredientScoreBadge({
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox="0 0 44 44" className="-rotate-90">
         {/* Background track */}
-        <circle cx={22} cy={22} r={radius} fill="none" stroke="#f0e8df" strokeWidth={3} />
+        <circle cx={22} cy={22} r={radius} fill="none" stroke="#E9DFD0" strokeWidth={3} />
         {/* Score arc */}
         <circle
           cx={22}

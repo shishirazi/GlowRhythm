@@ -36,7 +36,7 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
   );
 
   const productColors = [
-    "#2D6A4F", "#7C3AED", "#0891B2", "#D97706", "#DC2626",
+    "#346174", "#7C3AED", "#0891B2", "#D97706", "#DC2626",
     "#4F46E5", "#059669", "#DB2777", "#6D28D9", "#CA8A04",
   ];
 
@@ -139,7 +139,7 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
                 x={leftX + 26}
                 y={y}
                 dominantBaseline="central"
-                fill="#1A1A2E"
+                fill="#143649"
                 fontSize={11}
                 fontWeight={600}
               >

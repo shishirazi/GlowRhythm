@@ -97,4 +97,6 @@ def _extract_analysis(response) -> dict:
         "ingredient_insights": [],
         "recommendations": [],
         "summary": raw_text or "Analysis could not be completed. Please try again.",
+        "summary_points": [],
+        "goal_coverage": [],
     }

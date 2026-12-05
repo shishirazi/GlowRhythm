@@ -30,7 +30,7 @@ ANALYSIS_TTL_DAYS = int(os.getenv("ANALYSIS_TTL_DAYS", "30"))
 PRODUCT_TTL_DAYS = int(os.getenv("PRODUCT_TTL_DAYS", "180"))
 
 # Bump when the prompt or analysis format changes, so old cached analyses are ignored.
-ANALYSIS_CACHE_VERSION = "1"
+ANALYSIS_CACHE_VERSION = "2"  # bumped when the analysis shape changes
 
 
 ON_VERCEL = bool(os.getenv("VERCEL"))

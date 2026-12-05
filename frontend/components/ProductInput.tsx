@@ -12,18 +12,6 @@ interface ProductInputProps {
   onAdd: (product: Product) => void;
 }
 
-const categoryIcons: Record<string, { emoji: string; color: string }> = {
-  cleanser:    { emoji: "💧", color: "bg-blue-100 text-blue-700 border-blue-200" },
-  toner:       { emoji: "🌊", color: "bg-cyan-100 text-cyan-700 border-cyan-200" },
-  exfoliant:   { emoji: "✨", color: "bg-amber-100 text-amber-700 border-amber-200" },
-  serum:       { emoji: "🧪", color: "bg-purple-100 text-purple-700 border-purple-200" },
-  "eye cream": { emoji: "👁", color: "bg-indigo-100 text-indigo-700 border-indigo-200" },
-  moisturizer: { emoji: "🧴", color: "bg-emerald-100 text-emerald-700 border-emerald-200" },
-  "face oil":  { emoji: "🫒", color: "bg-lime-100 text-lime-700 border-lime-200" },
-  spf:         { emoji: "☀️", color: "bg-yellow-100 text-yellow-700 border-yellow-200" },
-  retinoid:    { emoji: "🌙", color: "bg-rose-100 text-rose-700 border-rose-200" },
-};
-
 type InputMode = "manual" | "camera" | "photo" | "link";
 
 export default function ProductInput({ open, onClose, onAdd }: ProductInputProps) {
@@ -133,7 +121,7 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
   };
 
   return (
-    <Drawer open={open} onClose={() => { reset(); onClose(); }} title="Add a Product">
+    <Drawer open={open} onClose={() => { reset(); onClose(); }} title="Add a product">
       {/* Quick-add methods */}
       <div className="mb-5">
         <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-ink-light">Quick add (we fill in the details)</p>
@@ -143,7 +131,7 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
             type="button"
             onClick={() => cameraInputRef.current?.click()}
             disabled={extracting}
-            className="btn-press flex flex-col items-center gap-1.5 rounded-xl border-2 border-cream-dark bg-white p-3 text-xs font-medium text-ink-light transition-all hover:border-forest/40 hover:text-forest disabled:opacity-50"
+            className="btn-press flex flex-col items-center gap-1.5 rounded-3xl border-[1.5px] border-deep/20 bg-white/70 p-4 text-sm font-semibold text-ink transition-all hover:-translate-y-0.5 hover:border-deep disabled:opacity-50"
           >
             <svg aria-hidden="true" width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -170,7 +158,7 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={extracting}
-            className="btn-press flex flex-col items-center gap-1.5 rounded-xl border-2 border-cream-dark bg-white p-3 text-xs font-medium text-ink-light transition-all hover:border-forest/40 hover:text-forest disabled:opacity-50"
+            className="btn-press flex flex-col items-center gap-1.5 rounded-3xl border-[1.5px] border-deep/20 bg-white/70 p-4 text-sm font-semibold text-ink transition-all hover:-translate-y-0.5 hover:border-deep disabled:opacity-50"
           >
             <svg aria-hidden="true" width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
@@ -197,10 +185,10 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
             type="button"
             onClick={() => setInputMode(inputMode === "link" ? "manual" : "link")}
             disabled={extracting}
-            className={`btn-press flex flex-col items-center gap-1.5 rounded-xl border-2 p-3 text-xs font-medium transition-all disabled:opacity-50 ${
+            className={`btn-press flex flex-col items-center gap-1.5 rounded-3xl border-[1.5px] p-4 text-sm font-semibold transition-all disabled:opacity-50 ${
               inputMode === "link"
-                ? "border-forest bg-forest/5 text-forest"
-                : "border-cream-dark bg-white text-ink-light hover:border-forest/40 hover:text-forest"
+                ? "border-deep bg-deep text-cream"
+                : "border-deep/20 bg-white/70 text-ink hover:-translate-y-0.5 hover:border-deep"
             }`}
           >
             <svg aria-hidden="true" width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
@@ -214,7 +202,7 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
 
       {/* Extracting spinner */}
       {extracting && (
-        <div role="status" className="mb-5 flex items-center gap-3 rounded-xl border border-blush/30 bg-blush-light/30 px-4 py-3">
+        <div role="status" className="mb-5 flex items-center gap-3 rounded-2xl border border-rose/40 bg-rose/15 px-4 py-3">
           <div className="h-4 w-4 rounded-full border-2 border-blush border-t-transparent animate-spin" />
           <span className="text-sm font-medium text-blush-deep">Identifying product…</span>
         </div>
@@ -222,7 +210,7 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
 
       {/* Image preview */}
       {previewSrc && !extracting && (
-        <div className="mb-4 overflow-hidden rounded-xl border border-cream-dark">
+        <div className="mb-4 overflow-hidden rounded-2xl border border-deep/15">
           <img src={previewSrc} alt="Photo of the product you uploaded" className="h-32 w-full object-contain bg-cream" />
         </div>
       )}
@@ -245,13 +233,13 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
               }}
               onChange={(e) => setLinkUrl(e.target.value)}
               placeholder="https://www.sephora.com/product/..."
-              className="min-w-0 flex-1 rounded-xl border border-cream-dark bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-light/70 focus:border-blush focus:outline-none focus:ring-2 focus:ring-blush/30"
+              className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-deep/15 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-light/70 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25"
             />
             <button
               type="button"
               onClick={handleLinkSubmit}
               disabled={!linkUrl.trim() || extracting}
-              className="btn-press rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-forest-dark disabled:opacity-50"
+              className="btn-press rounded-full bg-deep px-5 py-3 text-sm font-semibold text-cream transition-colors hover:bg-teal disabled:opacity-50"
             >
               Go
             </button>
@@ -275,20 +263,18 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
         </p>
         <div className="mb-5 grid grid-cols-3 gap-2" role="group" aria-labelledby="category-label">
           {PRODUCT_CATEGORIES.map((cat) => {
-            const icon = categoryIcons[cat] || { emoji: "📦", color: "bg-gray-100 text-gray-700 border-gray-200" };
             return (
               <button
                 key={cat}
                 type="button"
                 aria-pressed={category === cat}
                 onClick={() => setCategory(cat)}
-                className={`btn-press flex flex-col items-center gap-1 rounded-xl border-2 p-3 text-xs font-medium transition-all ${
+                className={`btn-press flex min-h-11 items-center justify-center rounded-full border-[1.5px] px-2 text-[13px] font-semibold transition-all ${
                   category === cat
-                    ? `${icon.color} border-current shadow-sm`
-                    : "border-cream-dark bg-white text-ink-light hover:border-forest/40 hover:text-ink"
+                    ? "border-deep bg-deep text-cream shadow-sm"
+                    : "border-deep/20 bg-white/70 text-ink hover:border-deep"
                 }`}
               >
-                <span aria-hidden="true" className="text-lg">{icon.emoji}</span>
                 <span className={cat === "spf" ? "uppercase" : "capitalize"}>{cat}</span>
               </button>
             );
@@ -307,7 +293,7 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Hydrating Cleanser"
-            className="w-full rounded-xl border border-cream-dark bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-light/70 focus:border-blush focus:outline-none focus:ring-2 focus:ring-blush/30"
+            className="w-full rounded-2xl border-[1.5px] border-deep/15 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-light/70 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25"
           />
         </div>
 
@@ -323,7 +309,7 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
             placeholder="e.g. CeraVe"
-            className="w-full rounded-xl border border-cream-dark bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-light/70 focus:border-blush focus:outline-none focus:ring-2 focus:ring-blush/30"
+            className="w-full rounded-2xl border-[1.5px] border-deep/15 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-light/70 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25"
           />
         </div>
 
@@ -337,10 +323,10 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
                 type="button"
                 aria-pressed={usage === u}
                 onClick={() => setUsage(u)}
-                className={`btn-press flex-1 rounded-xl border-2 py-2 text-sm font-medium transition-all ${
+                className={`btn-press flex-1 rounded-full border-[1.5px] py-2.5 text-sm font-semibold transition-all ${
                   usage === u
-                    ? "border-forest bg-forest text-white"
-                    : "border-cream-dark text-ink-light hover:border-forest/40"
+                    ? "border-deep bg-deep text-cream"
+                    : "border-deep/20 bg-white/70 text-ink hover:border-deep"
                 }`}
               >
                 {u === "AM" ? "Morning" : u === "PM" ? "Evening" : "Both"}
@@ -363,12 +349,12 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
             onChange={(e) => setIngredients(e.target.value.slice(0, 500))}
             placeholder="Paste from INCI list..."
             rows={3}
-            className="w-full rounded-xl border border-cream-dark bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-light/70 focus:border-blush focus:outline-none focus:ring-2 focus:ring-blush/30"
+            className="w-full rounded-2xl border-[1.5px] border-deep/15 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-light/70 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25"
           />
         </div>
 
         {formError && (
-          <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+          <p role="alert" className="mb-3 rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm text-coral-dark">
             {formError}
           </p>
         )}
@@ -376,9 +362,9 @@ export default function ProductInput({ open, onClose, onAdd }: ProductInputProps
         {/* Submit */}
         <button
           type="submit"
-          className="btn-press w-full rounded-xl bg-forest py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-forest-dark"
+          className="btn-press w-full rounded-full bg-coral py-4 text-base font-bold text-white shadow-md transition-colors hover:bg-coral-dark"
         >
-          + Add to Routine
+          Add to my routine
         </button>
       </form>
     </Drawer>

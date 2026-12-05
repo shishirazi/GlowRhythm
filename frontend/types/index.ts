@@ -37,6 +37,17 @@ export interface Recommendation {
   link?: string;
 }
 
+export interface SummaryPoint {
+  label: string;
+  text: string;
+}
+
+export interface GoalCoverage {
+  goal: string;
+  score: number; // 0-100
+  note: string;
+}
+
 export interface RoutineAnalysis {
   conflicts: Conflict[];
   suggested_order_am: OrderedProduct[];
@@ -44,6 +55,9 @@ export interface RoutineAnalysis {
   ingredient_insights: IngredientInsight[];
   recommendations: Recommendation[];
   summary: string;
+  /** Added in analysis v2; older cached results won't have these. */
+  summary_points?: SummaryPoint[];
+  goal_coverage?: GoalCoverage[];
 }
 
 export const SKIN_TYPES = ["oily", "dry", "combination", "sensitive", "normal"] as const;

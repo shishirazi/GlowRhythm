@@ -8,9 +8,9 @@ interface IngredientConflictWebProps {
 }
 
 const severityColor: Record<string, { stroke: string; fill: string; label: string }> = {
-  high:   { stroke: "#ef4444", fill: "#fef2f2", label: "High" },
-  medium: { stroke: "#f59e0b", fill: "#fffbeb", label: "Med" },
-  low:    { stroke: "#22c55e", fill: "#f0fdf4", label: "Low" },
+  high:   { stroke: "#CB434E", fill: "#FBEAEB", label: "High" },
+  medium: { stroke: "#DE979A", fill: "#FBF0F0", label: "Med" },
+  low:    { stroke: "#346174", fill: "#EAF0F2", label: "Low" },
 };
 
 export default function IngredientConflictWeb({ conflicts }: IngredientConflictWebProps) {
@@ -36,8 +36,8 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
   );
 
   const productColors = [
-    "#346174", "#7C3AED", "#0891B2", "#D97706", "#DC2626",
-    "#4F46E5", "#059669", "#DB2777", "#6D28D9", "#CA8A04",
+    "#346174", "#CB434E", "#143649", "#DE979A", "#B23642",
+    "#3F7489", "#D4878A", "#346174", "#CB434E", "#143649",
   ];
 
   const getProductColor = (name: string) =>
@@ -154,13 +154,13 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
       {/* Legend */}
       <div aria-hidden="true" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-light">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2 w-5 rounded-full bg-red-500" /> High risk
+          <span className="inline-block h-2 w-5 rounded-full bg-coral" /> High risk
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2 w-5 rounded-full bg-amber-500" /> Moderate
+          <span className="inline-block h-2 w-5 rounded-full bg-rose" /> Moderate
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2 w-5 rounded-full border border-green-500 bg-green-100" /> Low
+          <span className="inline-block h-2 w-5 rounded-full bg-teal" /> Low
         </span>
       </div>
     </div>

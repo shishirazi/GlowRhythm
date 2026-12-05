@@ -59,6 +59,17 @@ class ExtractedProduct(BaseModel):
     ingredients: Optional[str] = None
 
 
+class SummaryPoint(BaseModel):
+    label: str
+    text: str
+
+
+class GoalCoverage(BaseModel):
+    goal: str
+    score: int  # 0-100
+    note: str
+
+
 class RoutineAnalysis(BaseModel):
     conflicts: list[Conflict]
     suggested_order_am: list[OrderedProduct]
@@ -66,3 +77,5 @@ class RoutineAnalysis(BaseModel):
     ingredient_insights: list[IngredientInsight]
     recommendations: list[Recommendation]
     summary: str
+    summary_points: list[SummaryPoint] = []
+    goal_coverage: list[GoalCoverage] = []

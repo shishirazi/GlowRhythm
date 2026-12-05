@@ -6,7 +6,6 @@ import ProductInput from "@/components/ProductInput";
 import RoutineList from "@/components/RoutineList";
 import LoadingAgent from "@/components/LoadingAgent";
 import HeroSky from "@/components/HeroSky";
-import DropletIcon from "@/components/icons/DropletIcon";
 import ConflictIcon from "@/components/icons/ConflictIcon";
 import OrderIcon from "@/components/icons/OrderIcon";
 import SkinLayerIcon from "@/components/icons/SkinLayerIcon";
@@ -15,12 +14,12 @@ import { useToast } from "@/components/ui/Toast";
 import { analyzeRoutine } from "@/lib/api";
 import { Product, SKIN_TYPES, SKIN_GOALS } from "@/types";
 
-const skinTypeIcons: Record<string, { icon: string; label: string; hint: string }> = {
-  oily:        { icon: "💧", label: "Oily",      hint: "Shiny, larger pores" },
-  dry:         { icon: "🏜", label: "Dry",       hint: "Tight, flaky" },
-  combination: { icon: "🌓", label: "Combo",     hint: "Oily T-zone, dry cheeks" },
-  sensitive:   { icon: "🌸", label: "Sensitive", hint: "Reacts easily" },
-  normal:      { icon: "✨", label: "Normal",    hint: "Balanced" },
+const skinTypeIcons: Record<string, { label: string; hint: string }> = {
+  oily:        { label: "Oily",        hint: "Shiny by midday, bigger pores" },
+  dry:         { label: "Dry",         hint: "Feels tight, sometimes flaky" },
+  combination: { label: "Combination", hint: "Oily T-zone, drier cheeks" },
+  sensitive:   { label: "Sensitive",   hint: "Stings or goes red easily" },
+  normal:      { label: "Normal",      hint: "Mostly calm and balanced" },
 };
 
 const FEATURES: { title: string; body: string; icon: ReactNode; tint: string }[] = [
@@ -50,43 +49,49 @@ const FEATURES: { title: string; body: string; icon: ReactNode; tint: string }[]
   },
 ];
 
-function StepHeader({
+function Question({
   n,
-  title,
-  subtitle,
-  done,
   id,
+  title,
+  hint,
+  done,
+  children,
 }: {
   n: number;
-  title: string;
-  subtitle?: string;
-  done: boolean;
   id: string;
+  title: string;
+  hint?: string;
+  done: boolean;
+  children: ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-start gap-3">
-      <span
-        aria-hidden="true"
-        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors ${
-          done ? "bg-forest text-white" : "bg-forest/10 text-forest"
-        }`}
-      >
-        {done ? (
-          <svg width={14} height={14} viewBox="0 0 20 20" fill="none">
-            <path d="M5 10.5l3 3 7-7" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        ) : (
-          n
-        )}
-      </span>
-      <div className="min-w-0">
-        <h2 id={id} className="font-display text-2xl leading-tight text-ink">
-          <span className="sr-only">Step {n}: </span>
-          {title}
-        </h2>
-        {subtitle && <p className="mt-0.5 text-sm text-ink-light">{subtitle}</p>}
+    <fieldset className="grid gap-x-8 gap-y-5 border-t border-deep/15 py-10 sm:grid-cols-[88px_1fr] sm:py-12">
+      <legend className="sr-only">{title}</legend>
+      <div aria-hidden="true" className="flex items-center gap-3 sm:block">
+        <span
+          className={`block font-display text-5xl leading-none transition-colors duration-500 sm:text-6xl ${
+            done ? "text-coral" : "text-rose"
+          }`}
+        >
+          {String(n).padStart(2, "0")}
+        </span>
+        <span
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-500 sm:mt-3 ${
+            done ? "bg-teal text-white opacity-100" : "opacity-0"
+          }`}
+        >
+          ✓ Done
+        </span>
       </div>
-    </div>
+      <div className="min-w-0">
+        <h3 id={id} className="font-display text-3xl leading-tight text-ink sm:text-4xl">
+          <span className="sr-only">Question {n}: </span>
+          {title}
+        </h3>
+        {hint && <p className="mt-2 text-[15px] text-ink-light">{hint}</p>}
+        <div className="mt-6">{children}</div>
+      </div>
+    </fieldset>
   );
 }
 
@@ -160,22 +165,32 @@ export default function Home() {
     <main className="flex min-h-screen flex-col">
       <HeroSky onStart={scrollToBuild} />
 
-      {/* Form */}
-      <section id="build" aria-labelledby="build-title" className="mx-auto w-full max-w-2xl scroll-mt-6 px-4 pt-14 sm:pt-20">
-        <div className="mb-8 text-center">
-          <h2 id="build-title" className="font-display text-4xl leading-tight text-ink sm:text-5xl">
-            Plan your routine
-          </h2>
-          <p className="mx-auto mt-3 max-w-md text-base text-ink-light">
-            Three quick steps. It takes about a minute, then the analysis runs for up to a minute more.
-          </p>
+      {/* Questions */}
+      <section id="build" aria-labelledby="build-title" className="mx-auto w-full max-w-3xl scroll-mt-4 px-4 pt-16 sm:px-6 sm:pt-24">
+        <p className="text-[13px] font-bold uppercase tracking-[0.22em] text-teal">Three quick questions</p>
+        <h2 id="build-title" className="mt-2 font-display text-5xl leading-[1.02] text-ink sm:text-6xl">
+          Plan your <em>routine</em>
+        </h2>
+        <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-ink-light">
+          About a minute to answer. Then we check every product against the others and put them in order.
+        </p>
+
+        {/* Progress */}
+        <div className="mt-8 flex items-center gap-3" aria-hidden="true">
+          {[!!skinType, skinGoals.length > 0, products.length > 0].map((d, i) => (
+            <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-deep/10">
+              <span
+                className="block h-full rounded-full bg-coral transition-transform duration-700 ease-out"
+                style={{ transform: `scaleX(${d ? 1 : 0})`, transformOrigin: "left" }}
+              />
+            </span>
+          ))}
+          <span className="shrink-0 text-sm font-semibold text-ink-light">{3 - missing.length} of 3</span>
         </div>
-        <div className="relative z-10 space-y-4">
-          {/* Step 1: Skin type */}
-          <fieldset className="rounded-3xl border border-cream-dark bg-white p-5 shadow-sm sm:p-6">
-            <legend className="sr-only">Skin type</legend>
-            <StepHeader n={1} id="step-skin" title="What's your skin type?" done={!!skinType} />
-            <div className="grid grid-cols-3 gap-2 min-[380px]:grid-cols-5 min-[380px]:gap-1.5 sm:gap-3" role="group" aria-labelledby="step-skin">
+
+        <div className="mt-10">
+          <Question n={1} id="q-skin" title="What's your skin like?" hint="Pick the one that fits most days." done={!!skinType}>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" role="group" aria-labelledby="q-skin">
               {SKIN_TYPES.map((type) => {
                 const info = skinTypeIcons[type];
                 const selected = skinType === type;
@@ -184,45 +199,25 @@ export default function Home() {
                     key={type}
                     type="button"
                     aria-pressed={selected}
-                    title={info.hint}
                     onClick={() => setSkinType(type)}
-                    className={`btn-press flex min-w-0 flex-col items-center gap-1 rounded-2xl border-2 px-1 py-2.5 transition-all sm:gap-1.5 sm:p-3 ${
+                    className={`btn-press flex min-h-[104px] flex-col justify-between rounded-3xl border-[1.5px] p-4 text-left transition-all duration-300 ${
                       selected
-                        ? "border-forest bg-forest/5 shadow-sm"
-                        : "border-cream-dark bg-white hover:border-forest/40"
+                        ? "-translate-y-1 border-deep bg-deep text-cream shadow-lg"
+                        : "border-deep/20 bg-white/60 text-ink hover:-translate-y-0.5 hover:border-deep"
                     }`}
                   >
-                    <span aria-hidden="true" className="text-xl sm:text-2xl">{info.icon}</span>
-                    <span
-                      className={`max-w-full truncate text-[11px] font-semibold sm:text-xs ${
-                        selected ? "text-forest" : "text-ink-light"
-                      }`}
-                    >
-                      {info.label}
+                    <span className="font-display text-2xl leading-none">{info.label}</span>
+                    <span className={`mt-3 text-[13px] leading-snug ${selected ? "text-cream/85" : "text-ink-light"}`}>
+                      {info.hint}
                     </span>
                   </button>
                 );
               })}
             </div>
-            {skinType && (
-              <p className="mt-3 text-xs text-ink-light">
-                <span className="font-semibold text-forest">{skinTypeIcons[skinType].label}:</span>{" "}
-                {skinTypeIcons[skinType].hint}
-              </p>
-            )}
-          </fieldset>
+          </Question>
 
-          {/* Step 2: Goals */}
-          <fieldset className="rounded-3xl border border-cream-dark bg-white p-5 shadow-sm sm:p-6">
-            <legend className="sr-only">Skin goals</legend>
-            <StepHeader
-              n={2}
-              id="step-goals"
-              title="What are your skin goals?"
-              subtitle="Pick as many as you like."
-              done={skinGoals.length > 0}
-            />
-            <div className="flex flex-wrap gap-2">
+          <Question n={2} id="q-goals" title="What do you want to work on?" hint="Pick as many as you like." done={skinGoals.length > 0}>
+            <div className="flex flex-wrap gap-2.5" role="group" aria-labelledby="q-goals">
               {SKIN_GOALS.map((goal) => {
                 const selected = skinGoals.includes(goal);
                 return (
@@ -231,14 +226,14 @@ export default function Home() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleGoal(goal)}
-                    className={`btn-press inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-sm font-medium transition-all sm:px-4 sm:py-2 ${
+                    className={`btn-press inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] px-5 text-[15px] font-semibold transition-all duration-300 ${
                       selected
-                        ? "border-blush bg-blush-light text-forest-dark shadow-sm"
-                        : "border-cream-dark text-ink-light hover:border-blush hover:text-ink"
+                        ? "border-coral bg-coral text-white shadow-md"
+                        : "border-deep/20 bg-white/60 text-ink hover:border-deep"
                     }`}
                   >
                     {selected && (
-                      <svg aria-hidden="true" width={12} height={12} viewBox="0 0 20 20" fill="none">
+                      <svg aria-hidden="true" width={14} height={14} viewBox="0 0 20 20" fill="none">
                         <path d="M5 10.5l3 3 7-7" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     )}
@@ -247,94 +242,103 @@ export default function Home() {
                 );
               })}
             </div>
-          </fieldset>
+          </Question>
 
-          {/* Step 3: Products */}
-          <div className="rounded-3xl border border-cream-dark bg-white p-5 shadow-sm sm:p-6">
-            <StepHeader
-              n={3}
-              id="step-products"
-              title="Your products"
-              subtitle="Type it in, snap a photo or paste a product link."
-              done={products.length > 0}
-            />
-
+          <Question
+            n={3}
+            id="q-products"
+            title="What's on your shelf?"
+            hint="Type a product in, take a photo of the bottle, or paste a link."
+            done={products.length > 0}
+          >
             {products.length > 0 && (
-              <div className="mb-3">
+              <div className="mb-4">
                 <RoutineList products={products} onRemove={handleRemoveProduct} />
               </div>
             )}
-
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className={`btn-press flex w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-forest/30 bg-cream/60 text-forest transition-all hover:border-forest hover:bg-forest/5 ${
-                products.length ? "py-3.5" : "py-7"
+              className={`btn-press group flex w-full items-center justify-center gap-4 rounded-3xl border-2 border-dashed border-teal/40 bg-white/50 px-5 text-left transition-all hover:border-teal hover:bg-white ${
+                products.length ? "py-5" : "py-9"
               }`}
             >
-              <span className="flex items-center gap-2 text-sm font-semibold">
-                <DropletIcon size={18} color="#346174" />
-                {products.length ? "Add another product" : "Add your first product"}
+              <span
+                aria-hidden="true"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal text-2xl text-white transition-transform duration-300 group-hover:rotate-90"
+              >
+                +
               </span>
-              {!products.length && (
-                <span className="text-xs text-ink-light">Cleanser, serum, moisturizer, SPF…</span>
-              )}
+              <span>
+                <span className="block font-display text-2xl text-ink">
+                  {products.length ? "Add another product" : "Add your first product"}
+                </span>
+                {!products.length && (
+                  <span className="block text-sm text-ink-light">Cleanser, serum, moisturiser, SPF…</span>
+                )}
+              </span>
             </button>
+          </Question>
+        </div>
+
+        {error && (
+          <div role="alert" className="animate-shake mb-4 rounded-2xl border border-coral/40 bg-coral/10 px-5 py-4 text-[15px] text-coral-dark">
+            {error}
           </div>
+        )}
 
-          {/* Error */}
-          {error && (
-            <div role="alert" className="animate-shake rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {error}
+        {/* Ready band */}
+        <div className="relative overflow-hidden rounded-[36px] bg-deep px-6 py-10 text-cream sm:px-12 sm:py-14">
+          <div aria-hidden="true" className="animate-blob absolute -right-16 -top-20 h-60 w-60 bg-coral/45 blur-3xl" />
+          <div aria-hidden="true" className="animate-blob-delayed absolute -bottom-24 -left-10 h-56 w-56 bg-teal/70 blur-3xl" />
+          <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="font-display text-4xl leading-tight sm:text-5xl">
+                {ready ? <>Ready when <em>you</em> are.</> : <>Almost <em>there</em>.</>}
+              </h3>
+              <p id="analyze-hint" aria-live="polite" className="mt-2 max-w-sm text-[15px] text-cream/85">
+                {ready ? (
+                  <>
+                    We&apos;ll plan around {products.length} product{products.length !== 1 ? "s" : ""}. It can take up to
+                    a minute.
+                  </>
+                ) : (
+                  <>Before we start, choose {missingText}.</>
+                )}
+              </p>
             </div>
-          )}
-
-          {/* CTA */}
-          <div className="pt-2">
             <button
               type="button"
               onClick={handleAnalyze}
               disabled={!ready}
               aria-describedby="analyze-hint"
-              className="btn-press w-full rounded-full bg-coral py-4 text-lg font-bold text-white shadow-lg transition-all hover:bg-coral-dark hover:shadow-xl disabled:cursor-not-allowed disabled:bg-cream-dark disabled:text-ink-light disabled:shadow-none"
+              className="btn-press inline-flex min-h-14 shrink-0 items-center rounded-full bg-coral px-8 text-lg font-bold text-white shadow-lg transition-all hover:bg-coral-dark disabled:cursor-not-allowed disabled:bg-cream/15 disabled:text-cream/70 disabled:shadow-none"
             >
-              Plan my routine
+              Plan my routine →
             </button>
-            <p id="analyze-hint" aria-live="polite" className="mt-2.5 text-center text-sm text-ink-light">
-              {ready ? (
-                <>
-                  Ready to plan around {products.length} product{products.length !== 1 ? "s" : ""}. This can take
-                  up to a minute.
-                </>
-              ) : (
-                <>Before we start, choose {missingText}.</>
-              )}
-            </p>
           </div>
         </div>
       </section>
 
       {/* What you'll get */}
-      <section aria-labelledby="features-title" className="mx-auto mt-14 w-full max-w-2xl px-4 sm:mt-20">
-        <h2 id="features-title" className="font-display text-center text-3xl text-ink">
-          What you&apos;ll get
+      <section aria-labelledby="features-title" className="mx-auto mt-20 w-full max-w-3xl px-4 sm:mt-28 sm:px-6">
+        <h2 id="features-title" className="font-display text-4xl text-ink sm:text-5xl">
+          What you&apos;ll <em>get</em>
         </h2>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
           {FEATURES.map((f) => (
-            <li key={f.title} className="flex gap-3 rounded-2xl border border-cream-dark bg-white/60 p-4">
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${f.tint}`}>
-                {f.icon}
-              </span>
+            <li key={f.title} className="flex gap-4 border-t border-deep/15 pt-6">
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${f.tint}`}>{f.icon}</span>
               <div className="min-w-0">
-                <h3 className="font-sans text-sm font-bold text-ink">{f.title}</h3>
-                <p className="mt-0.5 text-sm leading-relaxed text-ink-light">{f.body}</p>
+                <h3 className="font-display text-2xl text-ink">{f.title}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-light">{f.body}</p>
               </div>
             </li>
           ))}
         </ul>
       </section>
 
-      <footer className="mt-auto px-4 pb-8 pt-14 text-center text-xs text-ink-light">
+      <footer className="mt-auto px-4 pb-10 pt-20 text-center text-sm text-ink-light">
         GlowRithm offers general skincare guidance, not medical advice. Patch-test new products and
         see a dermatologist for skin conditions.
       </footer>

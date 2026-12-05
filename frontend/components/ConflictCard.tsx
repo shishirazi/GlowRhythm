@@ -8,22 +8,22 @@ interface ConflictCardProps {
 }
 
 const severityStyles: Record<string, { badge: string; border: string }> = {
-  high: { badge: "bg-red-100 text-red-700", border: "border-l-red-500" },
-  medium: { badge: "bg-amber-100 text-amber-800", border: "border-l-amber-500" },
-  low: { badge: "bg-green-100 text-green-800", border: "border-l-green-500" },
+  high: { badge: "bg-coral/15 text-coral-dark", border: "border-l-coral" },
+  medium: { badge: "bg-rose/30 text-deep", border: "border-l-rose" },
+  low: { badge: "bg-teal/15 text-deep", border: "border-l-teal" },
 };
 
 export default function ConflictCard({ conflicts }: ConflictCardProps) {
   if (conflicts.length === 0) {
     return (
-      <div className="rounded-2xl border border-green-200 bg-green-50 p-8 text-center">
-        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
+      <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
+        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-teal/15">
           <svg aria-hidden="true" width={20} height={20} viewBox="0 0 20 20" fill="none">
-            <path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="#15803d" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="#346174" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
-        <p className="font-semibold text-green-800">No conflicts detected</p>
-        <p className="mt-1 text-sm text-green-800/90">Your routine looks compatible — all products can be used together safely.</p>
+        <p className="font-display text-2xl text-ink">Nothing clashes</p>
+        <p className="mt-1 text-sm text-ink-light">All of these products are fine to use together.</p>
       </div>
     );
   }
@@ -53,7 +53,7 @@ export default function ConflictCard({ conflicts }: ConflictCardProps) {
               <span className="rounded-full bg-cream px-3.5 py-1.5 text-xs font-semibold text-ink">
                 {conflict.product_a}
               </span>
-              <ConflictIcon size={16} color="#dc2626" />
+              <ConflictIcon size={16} color="#CB434E" />
               <span className="sr-only">conflicts with</span>
               <span className="rounded-full bg-cream px-3.5 py-1.5 text-xs font-semibold text-ink">
                 {conflict.product_b}

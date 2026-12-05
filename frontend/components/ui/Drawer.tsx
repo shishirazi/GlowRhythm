@@ -64,12 +64,12 @@ export default function Drawer({ open, onClose, title, children }: DrawerProps) 
         <div className="flex h-full flex-col">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-cream-dark px-5 py-4 sm:px-6">
-            {title && <h2 id="drawer-title" className="text-lg font-bold text-forest">{title}</h2>}
+            {title && <h2 id="drawer-title" className="font-display text-3xl text-ink">{title}</h2>}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="btn-press ml-auto rounded-lg p-2 text-ink-light transition-colors hover:bg-cream-dark"
+              className="btn-press ml-auto rounded-full p-2 text-ink-light transition-colors hover:bg-cream-dark"
             >
               <svg aria-hidden="true" width={20} height={20} viewBox="0 0 20 20" fill="none">
                 <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />

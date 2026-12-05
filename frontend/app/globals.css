@@ -183,6 +183,9 @@ h1 { font-family: var(--font-display); font-weight: 400; }
 .wave { position: absolute; left: 0; bottom: 0; width: 200%; display: block; animation: wave-roll 20s linear infinite; }
 @keyframes wave-roll { to { transform: translateX(-50%); } }
 
+.goal-fill { transform-origin: left; animation: goal-grow 0.9s ease-out both; }
+@keyframes goal-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 /* Reduced motion: hold the daytime view */
 @media (prefers-reduced-motion: reduce) {
   .sky-cycle, .sky-sun, .sky-moon, .sky-stars, .sky-star, .sky-am, .sky-pm, .sky-btn, .wave { animation: none !important; }

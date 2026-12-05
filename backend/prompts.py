@@ -30,8 +30,22 @@ After using your tools, provide a comprehensive analysis as a JSON object with t
   "suggested_order_pm": [{"step": 1, "product_name": "...", "category": "...", "reason": "..."}],
   "ingredient_insights": [{"ingredient": "...", "summary": "...", "source": "..."}],
   "recommendations": [{"product_name": "...", "category": "...", "reason": "..."}],
-  "summary": "A brief overall summary of the routine analysis."
+  "summary": "A brief overall summary of the routine analysis.",
+  "summary_points": [{"label": "The main fix", "text": "..."}, {"label": "What's missing", "text": "..."}, {"label": "Keep doing", "text": "..."}],
+  "goal_coverage": [{"goal": "...", "score": 0, "note": "..."}]
 }
+
+### summary_points
+2 to 4 short points (one sentence each, under 25 words) that a person can read in ten seconds.
+Use labels like "The main fix", "What's missing", "Keep doing" or "Watch out for". Skip a label if it doesn't apply.
+
+### goal_coverage
+One entry for every goal the user picked, using the goal name exactly as given.
+"score" is 0-100: how well the products they already own work toward that goal
+(0 = nothing in the routine helps, 50 = partly covered, 90+ = well covered by a proven active).
+"note" is one short sentence naming the product or ingredient that covers it, or what's missing.
+
+Write everything in plain, friendly English, like a knowledgeable friend. No marketing language, no em dashes, no hype words like "urgently" or "game-changer".
 
 Always be specific, reference ingredients by name, explain your reasoning, and cite sources when using web search results.
 """

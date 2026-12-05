@@ -45,8 +45,17 @@ export default function SkinProfileRadarChart({
   const filledPath = filledPoints.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ") + "Z";
 
   return (
-    <div className="inline-flex flex-col items-center">
-      <svg width={200} height={200} viewBox="0 0 200 200">
+    <div className="flex w-full flex-col items-center">
+      <svg
+        viewBox="-58 -12 316 224"
+        className="h-auto w-full max-w-[300px]"
+        role="img"
+        aria-label={
+          goals.length
+            ? `Skin goals chart. Selected goals: ${goals.join(", ")}.`
+            : "Skin goals chart. No goals selected."
+        }
+      >
         {/* Grid levels */}
         {Array.from({ length: levels }, (_, li) => {
           const r = (maxR / levels) * (li + 1);
@@ -73,17 +82,28 @@ export default function SkinProfileRadarChart({
 
         {/* Labels */}
         {allGoals.map((g, i) => {
-          const p = getPoint(i, maxR + 18);
+          const p = getPoint(i, maxR + 14);
+          // Anchor side labels away from the chart so long names are not clipped
+          const anchor = Math.abs(p.x - cx) < 5 ? "middle" : p.x > cx ? "start" : "end";
           return (
             <text
               key={i}
               x={p.x}
               y={p.y}
-              textAnchor="middle"
+              textAnchor={anchor}
               dominantBaseline="central"
-              className={`text-[7px] ${goals.includes(g) ? "fill-ink font-semibold" : "fill-ink-light"}`}
+              fontSize={10}
+              className={goals.includes(g) ? "fill-ink font-bold" : "fill-ink-light"}
             >
-              {g}
+              {g.includes(" ") ? (
+                g.split(" ").map((word, wi, arr) => (
+                  <tspan key={wi} x={p.x} dy={wi === 0 ? `${-(arr.length - 1) * 0.55}em` : "1.1em"}>
+                    {word}
+                  </tspan>
+                ))
+              ) : (
+                g
+              )}
             </text>
           );
         })}

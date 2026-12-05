@@ -45,10 +45,12 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
 
   // Layout: products on left column, conflicts as connections on right
   const nodeSpacing = 56;
-  const leftX = 20;
-  const rightArea = 280;
-  const svgHeight = Math.max(200, products.length * nodeSpacing + 40);
+  const leftX = 10;
+  const pillW = 200;
+  const rightArea = 360;
+  const svgHeight = Math.max(100, products.length * nodeSpacing + 4);
   const svgWidth = 400;
+  const maxChars = 30;
 
   const productY = (name: string) => {
     const idx = products.indexOf(name);
@@ -56,13 +58,17 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
   };
 
   return (
-    <div className="mb-6 rounded-2xl border border-cream-dark bg-white p-5 shadow-sm">
-      <h4 className="mb-4 text-sm font-semibold text-ink">Conflict Map</h4>
+    <div className="rounded-2xl border border-cream-dark bg-white p-4 shadow-sm sm:p-5">
+      <h3 className="text-sm font-semibold text-ink">Conflict map</h3>
+      <p className="mb-3 text-xs text-ink-light">Lines connect products that clash. Details are below.</p>
 
       <svg
         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-        className="w-full"
-        style={{ maxHeight: Math.min(svgHeight, 400) }}
+        className="mx-auto h-auto w-full max-w-lg"
+        role="img"
+        aria-label={`Conflict map: ${conflicts
+          .map((c) => `${c.product_a} and ${c.product_b} (${c.severity})`)
+          .join("; ")}`}
       >
         {/* Conflict connections */}
         {conflicts.map((c, i) => {
@@ -70,13 +76,13 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
           const severity = severityColor[c.severity] || severityColor.medium;
           const y1 = productY(c.product_a);
           const y2 = productY(c.product_b);
-          const curveX = rightArea - 20 - i * 18;
+          const curveX = Math.max(leftX + pillW + 40, rightArea - 20 - i * 18);
 
           return (
             <g key={`edge-${i}`} className="animate-fade-in">
               {/* Curved path connecting two products */}
               <path
-                d={`M ${leftX + 140} ${y1} C ${curveX} ${y1}, ${curveX} ${y2}, ${leftX + 140} ${y2}`}
+                d={`M ${leftX + pillW + 4} ${y1} C ${curveX} ${y1}, ${curveX} ${y2}, ${leftX + pillW + 4} ${y2}`}
                 fill="none"
                 stroke={severity.stroke}
                 strokeWidth={2}
@@ -100,7 +106,7 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill={severity.stroke}
-                fontSize={8}
+                fontSize={9}
                 fontWeight={700}
               >
                 {severity.label}
@@ -119,7 +125,7 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
               <rect
                 x={leftX}
                 y={y - 14}
-                width={136}
+                width={pillW}
                 height={28}
                 rx={14}
                 fill="white"
@@ -134,10 +140,11 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
                 y={y}
                 dominantBaseline="central"
                 fill="#1A1A2E"
-                fontSize={10}
+                fontSize={11}
                 fontWeight={600}
               >
-                {name.length > 16 ? name.slice(0, 14) + "..." : name}
+                <title>{name}</title>
+                {name.length > maxChars ? name.slice(0, maxChars - 1) + "…" : name}
               </text>
             </g>
           );
@@ -145,7 +152,7 @@ export default function IngredientConflictWeb({ conflicts }: IngredientConflictW
       </svg>
 
       {/* Legend */}
-      <div className="mt-3 flex items-center gap-4 text-xs text-ink-light">
+      <div aria-hidden="true" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-light">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2 w-5 rounded-full bg-red-500" /> High risk
         </span>

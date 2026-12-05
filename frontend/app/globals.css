@@ -5,6 +5,8 @@
   --color-blush: #F4A6B0;
   --color-blush-light: #FADCE0;
   --color-blush-dark: #e8939e;
+  /* Accessible text shade of blush (>= 4.5:1 on white/cream) */
+  --color-blush-deep: #B5485A;
   --color-forest: #2D6A4F;
   --color-forest-light: #3D8B6A;
   --color-forest-dark: #1B4332;
@@ -140,10 +142,13 @@ body {
 .btn-press:active {
   transform: scale(0.95);
 }
-.btn-press:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(244, 166, 176, 0.4);
+
+/* Keyboard focus: clearly visible ring on every interactive element */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid #2D6A4F;
+  outline-offset: 2px;
 }
+
 
 /* Card hover lift */
 .card-hover {
@@ -163,6 +168,15 @@ body {
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Scrollbar */

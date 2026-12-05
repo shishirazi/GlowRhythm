@@ -28,7 +28,7 @@ export function useToast() {
 const typeStyles: Record<string, string> = {
   success: "bg-forest text-white",
   info: "bg-ink text-white",
-  error: "bg-red-500 text-white",
+  error: "bg-red-600 text-white",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -55,11 +55,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ toast }}>
       {children}
       {/* Toast container */}
-      <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2">
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex flex-col items-center gap-2"
+      >
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`rounded-xl px-5 py-2.5 text-sm font-medium shadow-lg ${
+            className={`max-w-sm rounded-xl px-5 py-2.5 text-center text-sm font-medium shadow-lg ${
               t.leaving ? "animate-toast-out" : "animate-toast-in"
             } ${typeStyles[t.type]}`}
           >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useState, useRef, useEffect, useId, type ReactNode } from "react";
 
 interface AccordionProps {
   title: string;
@@ -11,6 +11,7 @@ interface AccordionProps {
 export default function Accordion({ title, children, defaultOpen = false }: AccordionProps) {
   const [open, setOpen] = useState(defaultOpen);
   const contentRef = useRef<HTMLDivElement>(null);
+  const contentId = useId();
   const [height, setHeight] = useState<number | undefined>(defaultOpen ? undefined : 0);
 
   useEffect(() => {
@@ -30,16 +31,20 @@ export default function Accordion({ title, children, defaultOpen = false }: Acco
   return (
     <div className="rounded-xl border border-cream-dark bg-white overflow-hidden">
       <button
+        type="button"
         onClick={() => setOpen((o) => !o)}
-        className="btn-press flex w-full items-center justify-between px-5 py-3.5 text-left transition-colors hover:bg-cream"
+        aria-expanded={open}
+        aria-controls={contentId}
+        className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-cream"
       >
-        <span className="text-sm font-semibold text-ink">{title}</span>
+        <span className="min-w-0 text-sm font-semibold text-ink">{title}</span>
         <svg
+          aria-hidden="true"
           width={16}
           height={16}
           viewBox="0 0 16 16"
           fill="none"
-          className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`shrink-0 text-ink-light transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         >
           <path
             d="M4 6l4 4 4-4"
@@ -52,6 +57,8 @@ export default function Accordion({ title, children, defaultOpen = false }: Acco
       </button>
       <div
         ref={contentRef}
+        id={contentId}
+        hidden={!open && height === 0}
         className="transition-[height] duration-300 ease-in-out overflow-hidden"
         style={{ height: height !== undefined ? `${height}px` : "auto" }}
       >

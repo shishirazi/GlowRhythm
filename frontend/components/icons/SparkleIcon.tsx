@@ -13,6 +13,7 @@ export default function SparkleIcon({
 }: SparkleIconProps) {
   return (
     <svg
+      aria-hidden="true"
       width={size}
       height={size}
       viewBox="0 0 24 24"

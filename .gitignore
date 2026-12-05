@@ -22,3 +22,7 @@ __pycache__/
 # IDE
 .vscode/
 .idea/
+
+# Local cache database
+backend/glowrithm.db
+*.tsbuildinfo

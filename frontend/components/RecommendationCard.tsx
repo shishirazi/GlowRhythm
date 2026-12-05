@@ -25,14 +25,14 @@ export default function RecommendationCard({ recommendations }: RecommendationCa
     return (
       <div className="rounded-2xl border border-cream-dark bg-white/50 p-8 text-center">
         <SparkleIcon size={32} color="#D4A853" className="mx-auto mb-3" />
-        <p className="font-semibold text-ink-light">No additional recommendations</p>
-        <p className="mt-1 text-sm text-ink-light/60">Your routine covers all the essentials.</p>
+        <p className="font-semibold text-ink">No additional recommendations</p>
+        <p className="mt-1 text-sm text-ink-light">Your routine already covers the essentials for your goals.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {recommendations.map((rec, i) => (
         <div
           key={i}
@@ -54,9 +54,9 @@ export default function RecommendationCard({ recommendations }: RecommendationCa
 
               {/* Why it's recommended */}
               <div>
-                <h5 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-ink-light/60">
+                <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-ink-light">
                   Why this works for you
-                </h5>
+                </h4>
                 <p className="text-sm leading-relaxed text-ink-light">{rec.reason}</p>
               </div>
             </div>

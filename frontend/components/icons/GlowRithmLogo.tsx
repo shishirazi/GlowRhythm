@@ -1,4 +1,4 @@
-interface GlowgorithmLogoProps {
+interface GlowRithmLogoProps {
   size?: "sm" | "md" | "lg";
   className?: string;
 }
@@ -9,10 +9,10 @@ const sizes = {
   lg: { text: "text-5xl", icon: 40 },
 };
 
-export default function GlowgorithmLogo({
+export default function GlowRithmLogo({
   size = "md",
   className = "",
-}: GlowgorithmLogoProps) {
+}: GlowRithmLogoProps) {
   const s = sizes[size];
   return (
     <div className={`flex items-center gap-2 ${className}`}>
@@ -22,6 +22,8 @@ export default function GlowgorithmLogo({
         height={s.icon}
         viewBox="0 0 40 40"
         fill="none"
+        aria-hidden="true"
+        className="shrink-0"
       >
         {/* Droplet body */}
         <path
@@ -60,7 +62,7 @@ export default function GlowgorithmLogo({
       </svg>
       <span className={`${s.text} font-extrabold tracking-tight`}>
         <span className="text-forest">Glow</span>
-        <span className="text-blush">rithm</span>
+        <span className="text-blush">Rithm</span>
       </span>
     </div>
   );

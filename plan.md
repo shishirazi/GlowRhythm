@@ -1,11 +1,11 @@
-# Glowgorithm — Full Stack Build Plan
+# GlowRithm — Full Stack Build Plan
 > AI-powered skincare routine assistant with web search, conflict detection, product ordering, and recommendations.
 
 ---
 
 ## Project Overview
 
-**App Name:** Glowgorithm  
+**App Name:** GlowRithm  
 **Description:** An AI agent app that helps users build and optimize their skincare routine. Users input the products they currently use, and the AI analyzes conflicts, suggests the correct application order, searches the web for ingredient research, and recommends new products to add.
 
 **Stack:**
@@ -30,7 +30,7 @@
 ## Folder Structure
 
 ```
-glowgorithm/
+glowrithm/
 ├── frontend/                  # Next.js app
 │   ├── app/
 │   │   ├── page.tsx           # Home / routine input
@@ -131,7 +131,7 @@ Define these tools for the Claude agent:
 
 ### `prompts.py` — System Prompt
 ```
-You are Glowgorithm, an expert AI skincare advisor. Your job is to:
+You are GlowRithm, an expert AI skincare advisor. Your job is to:
 1. Analyze the user's current skincare routine for ingredient conflicts
 2. Determine the correct product application order
 3. Research ingredients using web search to provide evidence-based insights
@@ -174,7 +174,7 @@ export interface RoutineAnalysis {
 ### Pages
 
 **`app/page.tsx` — Home**
-- Hero section with Glowgorithm branding
+- Hero section with GlowRithm branding
 - "Build Your Routine" form
   - Skin type selector (dropdown)
   - Skin goals multi-select (checkboxes)

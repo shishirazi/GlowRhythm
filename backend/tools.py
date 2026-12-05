@@ -1,8 +1,11 @@
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 
 import httpx
+
+import db
 
 # Load conflicts database
 CONFLICTS_PATH = Path(__file__).parent / "data" / "conflicts.json"
@@ -99,32 +102,23 @@ TOOL_DEFINITIONS = [
 # --- Tool implementations ---
 
 async def search_ingredient_info(ingredient_name: str) -> str:
-    """Search the web for ingredient information using Tavily API."""
+    """Return ingredient research, from the knowledge store if we have it, else from the web."""
+    cached = await db.get_ingredient(ingredient_name)
+    if cached:
+        return f"Research for '{ingredient_name}' (from GlowRithm knowledge base):\n{cached.summary}"
+
     if not TAVILY_API_KEY:
         return f"Web search unavailable (no API key). Based on general knowledge: {ingredient_name} is a common skincare ingredient. Please consult a dermatologist for specific advice."
 
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            response = await client.post(
-                "https://api.tavily.com/search",
-                json={
-                    "api_key": TAVILY_API_KEY,
-                    "query": f"skincare ingredient {ingredient_name} benefits safety research",
-                    "max_results": 5,
-                    "search_depth": "basic"
-                }
-            )
-            response.raise_for_status()
-            data = response.json()
-
+        data = await _tavily_search(f"skincare ingredient {ingredient_name} benefits safety research")
         results = data.get("results", [])
         if not results:
             return f"No web results found for {ingredient_name}."
 
-        summaries = []
-        for r in results[:3]:
-            summaries.append(f"- {r.get('title', 'N/A')}: {r.get('content', 'N/A')[:300]}")
-        return f"Web research for '{ingredient_name}':\n" + "\n".join(summaries)
+        summary = _format_results(results)
+        await db.save_ingredient(ingredient_name, summary, [r.get("url") for r in results[:3] if r.get("url")])
+        return f"Web research for '{ingredient_name}':\n{summary}"
     except Exception as e:
         return f"Web search failed for {ingredient_name}: {str(e)}. Falling back to local knowledge."
 
@@ -152,35 +146,55 @@ def check_ingredient_conflicts(ingredient_a: str, ingredient_b: str) -> str:
 
 
 async def get_product_recommendations(skin_type: str, goals: list[str], routine_gaps: list[str]) -> str:
-    """Search for product recommendations based on skin profile and routine gaps."""
+    """Return product recommendations, from the knowledge store if we have them, else from the web."""
+    params = {
+        "skin_type": skin_type.strip().lower(),
+        "goals": sorted(g.strip().lower() for g in goals),
+        "gaps": sorted(g.strip().lower() for g in routine_gaps),
+    }
+    cached = await db.get_search("recommendations", params, db.RECOMMENDATION_TTL_DAYS)
+    if cached:
+        return cached
+
     if not TAVILY_API_KEY:
         return f"Web search unavailable. General recommendation: For {skin_type} skin targeting {', '.join(goals)}, consider adding products in these categories: {', '.join(routine_gaps)}."
 
     try:
-        query = f"best skincare products for {skin_type} skin {' '.join(goals)} {' '.join(routine_gaps)} 2025 recommendations"
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            response = await client.post(
-                "https://api.tavily.com/search",
-                json={
-                    "api_key": TAVILY_API_KEY,
-                    "query": query,
-                    "max_results": 5,
-                    "search_depth": "basic"
-                }
-            )
-            response.raise_for_status()
-            data = response.json()
-
+        year = datetime.now().year
+        query = f"best skincare products for {skin_type} skin {' '.join(goals)} {' '.join(routine_gaps)} {year} recommendations"
+        data = await _tavily_search(query)
         results = data.get("results", [])
         if not results:
             return "No product recommendations found via web search."
 
-        summaries = []
-        for r in results[:3]:
-            summaries.append(f"- {r.get('title', 'N/A')}: {r.get('content', 'N/A')[:300]}")
-        return f"Product recommendations for {skin_type} skin:\n" + "\n".join(summaries)
+        result = f"Product recommendations for {skin_type} skin:\n" + _format_results(results)
+        await db.save_search("recommendations", params, query, result)
+        return result
     except Exception as e:
         return f"Web search failed: {str(e)}. Falling back to local knowledge."
+
+
+async def _tavily_search(query: str) -> dict:
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        response = await client.post(
+            "https://api.tavily.com/search",
+            json={
+                "api_key": TAVILY_API_KEY,
+                "query": query,
+                "max_results": 5,
+                "search_depth": "basic",
+            },
+        )
+        response.raise_for_status()
+        return response.json()
+
+
+def _format_results(results: list[dict]) -> str:
+    return "\n".join(
+        f"- {r.get('title', 'N/A')}: {r.get('content', 'N/A')[:300]}"
+        + (f" (source: {r['url']})" if r.get("url") else "")
+        for r in results[:3]
+    )
 
 
 def determine_application_order(products: list[dict]) -> str:

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import GlowgorithmLogo from "@/components/icons/GlowgorithmLogo";
+import GlowRithmLogo from "@/components/icons/GlowRithmLogo";
 
 const STEPS = [
   "Reading your routine",
@@ -25,36 +25,47 @@ export default function LoadingAgent() {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-cream">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-cream px-4"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
       {/* Animated background blobs */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="animate-blob absolute -left-20 -top-20 h-72 w-72 bg-blush opacity-20 blur-3xl" />
         <div className="animate-blob-delayed absolute -bottom-20 -right-20 h-80 w-80 bg-forest opacity-10 blur-3xl" />
         <div className="animate-blob absolute left-1/2 top-1/2 h-60 w-60 -translate-x-1/2 -translate-y-1/2 bg-gold opacity-10 blur-3xl" />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center">
+      <div className="relative z-10 flex w-full max-w-sm flex-col items-center py-10">
         {/* Logo */}
-        <div className="mb-10 animate-pulse-soft">
-          <GlowgorithmLogo size="lg" />
+        <div className="mb-6 animate-pulse-soft">
+          <GlowRithmLogo size="md" />
         </div>
 
+        <h1 className="text-center text-xl font-bold text-ink">Analyzing your routine</h1>
+        <p className="mt-1 text-center text-sm text-ink-light">
+          This can take up to a minute. Please keep this tab open.
+        </p>
+
         {/* Steps */}
-        <div className="w-72 space-y-3">
+        <ol className="mt-8 w-full space-y-3 rounded-2xl border border-cream-dark bg-white/80 p-5 shadow-sm backdrop-blur-sm">
           {STEPS.map((step, i) => {
             const done = i < currentStep;
             const active = i === currentStep;
             return (
-              <div
+              <li
                 key={i}
+                aria-current={active ? "step" : undefined}
                 className={`flex items-center gap-3 transition-all duration-500 ${
-                  done || active ? "opacity-100" : "opacity-30"
+                  done || active ? "opacity-100" : "opacity-60"
                 }`}
               >
                 {/* Checkmark or spinner */}
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center">
                   {done ? (
-                    <svg width={20} height={20} viewBox="0 0 20 20" fill="none">
+                    <svg aria-hidden="true" width={20} height={20} viewBox="0 0 20 20" fill="none">
                       <circle cx={10} cy={10} r={9} fill="#2D6A4F" opacity={0.15} />
                       <path
                         d="M6 10.5l2.5 2.5 5.5-5.5"
@@ -78,15 +89,23 @@ export default function LoadingAgent() {
                     done ? "font-medium text-forest" : active ? "font-semibold text-ink" : "text-ink-light"
                   }`}
                 >
-                  {step}{active ? "..." : ""}
+                  {step}{active ? "…" : ""}
+                  {done && <span className="sr-only"> (done)</span>}
                 </span>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
         {/* Progress bar */}
-        <div className="mt-8 h-1 w-48 overflow-hidden rounded-full bg-cream-dark">
+        <div
+          className="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-cream-dark"
+          role="progressbar"
+          aria-label="Analysis progress"
+          aria-valuemin={0}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={currentStep + 1}
+        >
           <div
             className="h-full rounded-full bg-blush transition-all duration-700 ease-out"
             style={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }}

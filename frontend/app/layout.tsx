@@ -3,7 +3,7 @@ import Providers from "@/components/Providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Growrithm — AI Skincare Routine Advisor",
+  title: "GlowRithm — AI Skincare Routine Advisor",
   description:
     "Build and optimize your skincare routine with AI-powered conflict detection, ingredient research, and personalized recommendations.",
 };

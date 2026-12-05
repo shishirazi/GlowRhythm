@@ -24,26 +24,27 @@ export default function RoutineLayerStack({ items }: RoutineLayerStackProps) {
 
   return (
     <div className="mb-6 rounded-2xl border border-cream-dark bg-white p-5 shadow-sm">
-      <h4 className="mb-4 text-sm font-semibold text-ink-light">Layer Stack</h4>
+      <h3 className="text-sm font-semibold text-ink">Layer stack</h3>
+      <p className="mb-4 text-xs text-ink-light">First layer sits closest to your skin.</p>
       <div className="relative mx-auto flex max-w-sm flex-col-reverse gap-1">
         {/* Skin base */}
-        <div className="flex h-8 items-center justify-center rounded-b-xl bg-amber-50 border border-amber-200 text-xs text-amber-600 font-medium">
+        <div className="flex h-8 items-center justify-center rounded-b-xl border border-amber-200 bg-amber-50 text-xs font-medium text-amber-800">
           Skin
         </div>
 
         {items.map((item, i) => (
           <div
             key={i}
-            className={`flex items-center justify-between rounded-lg border px-4 py-2.5 animate-layer-in ${layerColors[i % layerColors.length]}`}
+            className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 animate-layer-in sm:px-4 ${layerColors[i % layerColors.length]}`}
             style={{ animationDelay: `${i * 120}ms`, animationFillMode: "both" }}
           >
-            <div className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] font-bold text-ink">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-bold text-ink">
                 {item.step}
               </span>
-              <span className="text-sm font-medium text-ink">{item.product_name}</span>
+              <span className="truncate text-sm font-medium text-ink" title={item.product_name}>{item.product_name}</span>
             </div>
-            <span className="text-[10px] text-ink-light">{item.category}</span>
+            <span className="shrink-0 text-[10px] font-medium uppercase text-ink-light">{item.category}</span>
           </div>
         ))}
       </div>

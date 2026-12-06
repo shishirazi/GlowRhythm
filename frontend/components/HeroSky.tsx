@@ -1,4 +1,4 @@
-import GlowRithmLogo from "@/components/icons/GlowRithmLogo";
+import GlowRhythmLogo from "@/components/icons/GlowRhythmLogo";
 
 const STARS: [number, number, number, number][] = [
   // left %, top %, size px, delay s
@@ -55,7 +55,7 @@ export default function HeroSky({ onStart }: { onStart: () => void }) {
         style={{ paddingBottom: "calc(min(22vh,220px) + 8px)" }}
       >
         <header className="flex items-center justify-between gap-4" style={{ padding: "clamp(14px,3vh,28px) 0" }}>
-          <GlowRithmLogo size="sm" />
+          <GlowRhythmLogo size="sm" />
           <button
             type="button"
             onClick={onStart}

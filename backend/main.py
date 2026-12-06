@@ -16,7 +16,7 @@ from extract import extract_from_image, extract_from_url
 from models import RoutineRequest, RoutineAnalysis, ExtractProductRequest, ExtractedProduct
 
 logging.basicConfig(level=logging.INFO)
-log = logging.getLogger("glowrithm")
+log = logging.getLogger("glowrhythm")
 
 
 @asynccontextmanager
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="GlowRithm API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="GlowRhythm API", version="1.0.0", lifespan=lifespan)
 
 # CORS — allow Next.js frontend
 app.add_middleware(
@@ -44,7 +44,7 @@ app.add_middleware(
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "service": "glowrithm"}
+    return {"status": "ok", "service": "glowrhythm"}
 
 
 @app.post("/api/extract-product")

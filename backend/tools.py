@@ -105,7 +105,7 @@ async def search_ingredient_info(ingredient_name: str) -> str:
     """Return ingredient research, from the knowledge store if we have it, else from the web."""
     cached = await db.get_ingredient(ingredient_name)
     if cached:
-        return f"Research for '{ingredient_name}' (from GlowRithm knowledge base):\n{cached.summary}"
+        return f"Research for '{ingredient_name}' (from GlowRhythm knowledge base):\n{cached.summary}"
 
     if not TAVILY_API_KEY:
         return f"Web search unavailable (no API key). Based on general knowledge: {ingredient_name} is a common skincare ingredient. Please consult a dermatologist for specific advice."

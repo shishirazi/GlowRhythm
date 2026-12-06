@@ -1,4 +1,4 @@
-"""Persistent knowledge store / cache for GlowRithm.
+"""Persistent knowledge store / cache for GlowRhythm.
 
 Stores the results of expensive work (web searches, Claude product extraction,
 full routine analyses) so repeated requests don't hit the internet or Claude again.
@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.pool import NullPool
 
-log = logging.getLogger("glowrithm.db")
+log = logging.getLogger("glowrhythm.db")
 
 # How long cached data stays fresh before we research it again.
 INGREDIENT_TTL_DAYS = int(os.getenv("INGREDIENT_TTL_DAYS", "90"))
@@ -42,8 +42,8 @@ def _database_url() -> str:
         if ON_VERCEL:
             # Serverless filesystem is read-only except /tmp, and /tmp is wiped often.
             log.warning("DATABASE_URL is not set; using a temporary SQLite cache that will not persist.")
-            return "sqlite+aiosqlite:////tmp/glowrithm.db"
-        return f"sqlite+aiosqlite:///{Path(__file__).parent / 'glowrithm.db'}"
+            return "sqlite+aiosqlite:////tmp/glowrhythm.db"
+        return f"sqlite+aiosqlite:///{Path(__file__).parent / 'glowrhythm.db'}"
     # Neon/Heroku style URLs -> async psycopg driver (understands sslmode, channel_binding, etc.)
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://"):]

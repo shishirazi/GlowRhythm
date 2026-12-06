@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import GlowRithmLogo from "@/components/icons/GlowRithmLogo";
+import GlowRhythmLogo from "@/components/icons/GlowRhythmLogo";
 
 const STEPS = [
   "Reading your routine",
@@ -41,7 +41,7 @@ export default function LoadingAgent() {
       <div className="relative z-10 flex w-full max-w-sm flex-col items-center py-10">
         {/* Logo */}
         <div className="mb-6 animate-pulse-soft">
-          <GlowRithmLogo size="md" />
+          <GlowRhythmLogo size="md" />
         </div>
 
         <h1 className="text-center text-3xl text-ink">Working out your routine</h1>

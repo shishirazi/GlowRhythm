@@ -148,10 +148,10 @@ export default function Home() {
 
     try {
       const analysis = await analyzeRoutine(products, skinType, skinGoals);
-      sessionStorage.setItem("glowrithm_results", JSON.stringify(analysis));
-      sessionStorage.setItem("glowrithm_products", JSON.stringify(products));
-      sessionStorage.setItem("glowrithm_skin_type", skinType);
-      sessionStorage.setItem("glowrithm_skin_goals", JSON.stringify(skinGoals));
+      sessionStorage.setItem("glowrhythm_results", JSON.stringify(analysis));
+      sessionStorage.setItem("glowrhythm_products", JSON.stringify(products));
+      sessionStorage.setItem("glowrhythm_skin_type", skinType);
+      sessionStorage.setItem("glowrhythm_skin_goals", JSON.stringify(skinGoals));
       router.push("/results");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -339,7 +339,7 @@ export default function Home() {
       </section>
 
       <footer className="mt-auto px-4 pb-10 pt-20 text-center text-sm text-ink-light">
-        GlowRithm offers general skincare guidance, not medical advice. Patch-test new products and
+        GlowRhythm offers general skincare guidance, not medical advice. Patch-test new products and
         see a dermatologist for skin conditions.
       </footer>
 

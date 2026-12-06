@@ -10,7 +10,7 @@ import ConflictIcon from "@/components/icons/ConflictIcon";
 import OrderIcon from "@/components/icons/OrderIcon";
 import SkinLayerIcon from "@/components/icons/SkinLayerIcon";
 import SparkleIcon from "@/components/icons/SparkleIcon";
-import GlowRithmLogo from "@/components/icons/GlowRithmLogo";
+import GlowRhythmLogo from "@/components/icons/GlowRhythmLogo";
 import IngredientConflictWeb from "@/components/visuals/IngredientConflictWeb";
 import { useToast } from "@/components/ui/Toast";
 import { RoutineAnalysis, IngredientInsight, GoalCoverage } from "@/types";
@@ -46,7 +46,7 @@ function InsightsList({ insights }: { insights: IngredientInsight[] }) {
         <SkinLayerIcon size={32} color="#CB434E" className="mx-auto mb-3" />
         <p className="font-semibold text-ink">No ingredient insights this time</p>
         <p className="mt-1 text-sm text-ink-light">
-          Adding ingredient lists to your products gives GlowRithm more to research.
+          Adding ingredient lists to your products gives GlowRhythm more to research.
         </p>
       </div>
     );
@@ -135,16 +135,16 @@ export default function ResultsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("conflicts");
 
   useEffect(() => {
-    const stored = sessionStorage.getItem("glowrithm_results");
+    const stored = sessionStorage.getItem("glowrhythm_results");
     if (!stored) {
       router.push("/");
       return;
     }
     setAnalysis(JSON.parse(stored));
-    setSkinType(sessionStorage.getItem("glowrithm_skin_type") || "");
+    setSkinType(sessionStorage.getItem("glowrhythm_skin_type") || "");
     try {
-      setSkinGoals(JSON.parse(sessionStorage.getItem("glowrithm_skin_goals") || "[]"));
-      const prods = JSON.parse(sessionStorage.getItem("glowrithm_products") || "[]");
+      setSkinGoals(JSON.parse(sessionStorage.getItem("glowrhythm_skin_goals") || "[]"));
+      const prods = JSON.parse(sessionStorage.getItem("glowrhythm_products") || "[]");
       setProductCount(prods.length);
     } catch {
       // ignore parse errors
@@ -193,7 +193,7 @@ export default function ResultsPage() {
   ];
 
   const copyRoutine = () => {
-    const lines: string[] = ["My skincare routine, from GlowRithm", ""];
+    const lines: string[] = ["My skincare routine, from GlowRhythm", ""];
     (analysis.summary_points ?? []).forEach((p) => lines.push(`${p.label}: ${p.text}`));
     if (analysis.summary_points?.length) lines.push("");
 
@@ -238,10 +238,10 @@ export default function ResultsPage() {
   };
 
   const startOver = () => {
-    sessionStorage.removeItem("glowrithm_results");
-    sessionStorage.removeItem("glowrithm_products");
-    sessionStorage.removeItem("glowrithm_skin_type");
-    sessionStorage.removeItem("glowrithm_skin_goals");
+    sessionStorage.removeItem("glowrhythm_results");
+    sessionStorage.removeItem("glowrhythm_products");
+    sessionStorage.removeItem("glowrhythm_skin_type");
+    sessionStorage.removeItem("glowrhythm_skin_goals");
     router.push("/");
   };
 
@@ -250,8 +250,8 @@ export default function ResultsPage() {
       {/* Sticky top bar */}
       <header className="sticky top-0 z-30 border-b border-cream-dark bg-cream/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" aria-label="GlowRithm home" className="rounded-lg">
-            <GlowRithmLogo size="sm" />
+          <Link href="/" aria-label="GlowRhythm home" className="rounded-lg">
+            <GlowRhythmLogo size="sm" />
           </Link>
           <button
             type="button"

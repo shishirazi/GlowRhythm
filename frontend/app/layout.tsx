@@ -3,9 +3,9 @@ import Providers from "@/components/Providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GlowRithm · Let's figure out the algorithm for your glow",
+  title: "GlowRhythm · Let's figure out the algorithm for your glow",
   description:
-    "Add the products you already own. GlowRithm sorts them into a morning and a night routine and tells you which ones shouldn't be used together.",
+    "Add the products you already own. GlowRhythm sorts them into a morning and a night routine and tells you which ones shouldn't be used together.",
 };
 
 export default function RootLayout({

@@ -3,7 +3,6 @@ import os
 
 from anthropic import AsyncAnthropic
 
-from models import Product
 from prompts import SYSTEM_PROMPT
 from tools import TOOL_DEFINITIONS, execute_tool
 
@@ -12,13 +11,17 @@ client = AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY", ""))
 MAX_TURNS = 15
 
 
-async def run_agent(products: list[Product], skin_type: str, skin_goals: list[str]) -> dict:
-    """Run the Claude agentic loop to analyze a skincare routine."""
+async def run_agent(products: list[dict], skin_type: str, skin_goals: list[str], knowledge_context: str = "") -> dict:
+    """Run the Claude agentic loop to analyze a skincare routine.
+
+    `knowledge_context` is what GlowRhythm already has stored about these products
+    and ingredients, so the agent can skip lookups it doesn't need.
+    """
 
     # Build user message with the routine details
     products_text = "\n".join(
-        f"- {p.name} by {p.brand} (Category: {p.category}, Usage: {p.usage})"
-        + (f" [Ingredients: {p.ingredients}]" if p.ingredients else "")
+        f"- {p['name']} by {p['brand']} (Category: {p['category']}, Usage: {p['usage']})"
+        + (f" [Ingredients: {p['ingredients']}]" if p.get("ingredients") else "")
         for p in products
     )
 
@@ -29,6 +32,8 @@ Skin Goals: {', '.join(skin_goals)}
 
 Products:
 {products_text}
+
+{knowledge_context}
 
 Use your tools to check for conflicts, determine the correct application order, research key ingredients, and recommend products to fill any gaps. Then provide your complete analysis as JSON."""
 

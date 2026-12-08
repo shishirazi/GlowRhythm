@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 import db
+import knowledge
 from agent import run_agent
 from extract import extract_from_image, extract_from_url
 from models import RoutineRequest, RoutineAnalysis, ExtractProductRequest, ExtractedProduct
@@ -56,26 +57,29 @@ async def extract_product(request: ExtractProductRequest):
         raise HTTPException(status_code=500, detail="ANTHROPIC_API_KEY is not configured.")
 
     source_type, ref = ("image", request.image_base64) if request.image_base64 else ("url", request.url)
-    cached = await db.get_product(source_type, ref)
-    if cached:
-        log.info("Product extraction served from cache (%s)", source_type)
-        return ExtractedProduct(
-            name=cached.name, brand=cached.brand, category=cached.category,
-            usage=cached.usage, ingredients=cached.ingredients,
-        ).model_dump()
+    known = await knowledge.product_for_source(source_type, ref)
+    if known:
+        log.info("Product extraction served from catalog (%s)", source_type)
+        return ExtractedProduct(**{k: known[k] for k in ExtractedProduct.model_fields}).model_dump()
 
     try:
         if request.image_base64:
             result = await extract_from_image(request.image_base64)
         else:
             result = await extract_from_url(request.url)
-        data = result.model_dump()
-        await db.save_product(source_type, ref, data)
-        return data
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Extraction failed: {str(e)}")
+
+    data = result.model_dump()
+    # A new photo or link may still be a product we already know under another spelling.
+    [catalog] = await knowledge.remember_products([data], ingredients_source="extracted")
+    if catalog:
+        await knowledge.link_source(source_type, ref, catalog["catalog_id"])
+        if not data.get("ingredients") and catalog["ingredients"]:
+            data["ingredients"] = catalog["ingredients"]
+    return data
 
 
 @app.post("/api/analyze")
@@ -86,7 +90,9 @@ async def analyze_routine(request: RoutineRequest):
     if not os.getenv("ANTHROPIC_API_KEY"):
         raise HTTPException(status_code=500, detail="ANTHROPIC_API_KEY is not configured.")
 
-    products = [p.model_dump() for p in request.products]
+    # Match each product to the catalog first, so differently typed names share one
+    # cache entry and stored ingredient lists get filled in.
+    products = await knowledge.prepare_routine([p.model_dump() for p in request.products])
     request_hash = db.analysis_request_hash(products, request.skin_type, request.skin_goals)
     cached = await db.get_cached_analysis(request_hash)
     if cached:
@@ -94,10 +100,12 @@ async def analyze_routine(request: RoutineRequest):
         return cached
 
     try:
+        context = await knowledge.routine_context(products)
         result = await run_agent(
-            products=request.products,
+            products=products,
             skin_type=request.skin_type,
             skin_goals=request.skin_goals,
+            knowledge_context=context,
         )
         # Only store real analyses, not the fallback returned when parsing failed.
         if any(result.get(k) for k in ("conflicts", "suggested_order_am", "suggested_order_pm", "ingredient_insights")):
@@ -109,5 +117,5 @@ async def analyze_routine(request: RoutineRequest):
 
 @app.get("/api/cache/stats")
 async def cache_stats():
-    """How much research is stored and how often it has been reused."""
+    """How much is stored in the knowledge base and how often it has been reused."""
     return await db.stats()

@@ -17,10 +17,13 @@ SYSTEM_PROMPT = """You are GlowRhythm, an expert AI skincare advisor. Your job i
 - Retinoids only in PM, after serums, before moisturizer
 
 ## Your Process
-1. First, use check_ingredient_conflicts to check all product pairs for conflicts
-2. Then, use determine_application_order to figure out the correct order
-3. Use search_ingredient_info to research key active ingredients in the routine
-4. Finally, use get_product_recommendations to suggest products that fill gaps
+The request may include a section called "What GlowRhythm already knows about this routine". Treat it as checked facts: use those conflicts and that research directly, and don't look them up again.
+
+1. Use check_ingredient_conflicts for pairs of active ingredients across products that aren't already covered in the known section
+2. If a pair comes back "unknown" and both are strong actives, research it with search_ingredient_info, then save what you found with record_ingredient_conflict (including a source URL). Save "none" if the research says they're fine together
+3. Use determine_application_order to figure out the correct order
+4. Use search_ingredient_info to research key active ingredients that don't already have stored research
+5. Finally, use get_product_recommendations to suggest products that fill gaps
 
 ## Response Format
 After using your tools, provide a comprehensive analysis as a JSON object with this structure:

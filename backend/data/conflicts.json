@@ -1,41 +1,41 @@
 [
   {
-    "ingredient_a": "retinol",
+    "ingredient_a": "retinoid",
     "ingredient_b": "aha",
     "severity": "high",
     "reason": "Both are exfoliants; combined use causes irritation and barrier damage.",
     "recommendation": "Use on alternate nights."
   },
   {
-    "ingredient_a": "retinol",
+    "ingredient_a": "retinoid",
     "ingredient_b": "bha",
     "severity": "high",
     "reason": "Both increase cell turnover; using together can cause excessive dryness and peeling.",
     "recommendation": "Use on alternate nights."
   },
   {
-    "ingredient_a": "retinol",
+    "ingredient_a": "retinoid",
     "ingredient_b": "benzoyl peroxide",
     "severity": "high",
     "reason": "Benzoyl peroxide oxidizes and deactivates retinol.",
     "recommendation": "Do not use together. Use on alternate nights."
   },
   {
-    "ingredient_a": "retinol",
+    "ingredient_a": "retinoid",
     "ingredient_b": "vitamin c",
     "severity": "medium",
     "reason": "Both are potent actives that can cause irritation when layered. They also work at different pH levels.",
     "recommendation": "Use Vitamin C in AM and Retinol in PM."
   },
   {
-    "ingredient_a": "retinol",
+    "ingredient_a": "retinoid",
     "ingredient_b": "glycolic acid",
     "severity": "high",
     "reason": "Glycolic acid (an AHA) combined with retinol over-exfoliates and damages the skin barrier.",
     "recommendation": "Alternate nights or use glycolic acid in AM and retinol in PM."
   },
   {
-    "ingredient_a": "retinol",
+    "ingredient_a": "retinoid",
     "ingredient_b": "lactic acid",
     "severity": "high",
     "reason": "Lactic acid (an AHA) plus retinol causes excessive exfoliation.",
@@ -53,7 +53,7 @@
     "ingredient_b": "aha",
     "severity": "medium",
     "reason": "Both are acidic and can cause irritation when layered. Vitamin C works best at low pH which AHAs also require.",
-    "recommendation": "Use at different times — Vitamin C in AM, AHA in PM."
+    "recommendation": "Use at different times \u2014 Vitamin C in AM, AHA in PM."
   },
   {
     "ingredient_a": "vitamin c",
@@ -67,7 +67,7 @@
     "ingredient_b": "benzoyl peroxide",
     "severity": "high",
     "reason": "Benzoyl peroxide oxidizes Vitamin C, rendering it ineffective.",
-    "recommendation": "Use at different times — Vitamin C in AM, Benzoyl Peroxide in PM."
+    "recommendation": "Use at different times \u2014 Vitamin C in AM, Benzoyl Peroxide in PM."
   },
   {
     "ingredient_a": "niacinamide",
@@ -112,7 +112,7 @@
     "recommendation": "Use on alternate days."
   },
   {
-    "ingredient_a": "retinol",
+    "ingredient_a": "retinoid",
     "ingredient_b": "salicylic acid",
     "severity": "high",
     "reason": "Both cause increased cell turnover; layering risks severe irritation.",
@@ -134,7 +134,7 @@
   },
   {
     "ingredient_a": "copper peptides",
-    "ingredient_b": "retinol",
+    "ingredient_b": "retinoid",
     "severity": "medium",
     "reason": "Both are potent actives that can cause irritation when combined.",
     "recommendation": "Use on alternate nights."
@@ -161,7 +161,7 @@
     "recommendation": "Use on alternate days."
   },
   {
-    "ingredient_a": "retinol",
+    "ingredient_a": "retinoid",
     "ingredient_b": "azelaic acid",
     "severity": "low",
     "reason": "Generally safe together but may cause dryness on sensitive skin.",

@@ -1,16 +1,11 @@
 import json
 import os
 from datetime import datetime
-from pathlib import Path
 
 import httpx
 
 import db
-
-# Load conflicts database
-CONFLICTS_PATH = Path(__file__).parent / "data" / "conflicts.json"
-with open(CONFLICTS_PATH) as f:
-    CONFLICTS_DB: list[dict] = json.load(f)
+import knowledge
 
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
 
@@ -33,7 +28,7 @@ TOOL_DEFINITIONS = [
     },
     {
         "name": "check_ingredient_conflicts",
-        "description": "Check whether two skincare ingredients conflict with each other using the local conflict database.",
+        "description": "Check whether two skincare ingredients conflict, using GlowRhythm's knowledge base (curated conflicts plus earlier research). Ingredient families are handled for you, e.g. tretinoin counts as a retinoid and glycolic acid as an AHA.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -47,6 +42,22 @@ TOOL_DEFINITIONS = [
                 }
             },
             "required": ["ingredient_a", "ingredient_b"]
+        }
+    },
+    {
+        "name": "record_ingredient_conflict",
+        "description": "Save what your web research found about an ingredient pair that check_ingredient_conflicts reported as unknown, so it never has to be researched again. Use severity 'none' when the research shows the pair is fine together. Only call this with a real source URL from search_ingredient_info results.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "ingredient_a": {"type": "string"},
+                "ingredient_b": {"type": "string"},
+                "severity": {"type": "string", "enum": ["high", "medium", "low", "none"]},
+                "reason": {"type": "string", "description": "One or two sentences on why."},
+                "recommendation": {"type": "string", "description": "What the user should do."},
+                "source_url": {"type": "string", "description": "URL of the source that supports this."}
+            },
+            "required": ["ingredient_a", "ingredient_b", "severity", "reason", "recommendation", "source_url"]
         }
     },
     {
@@ -103,7 +114,7 @@ TOOL_DEFINITIONS = [
 
 async def search_ingredient_info(ingredient_name: str) -> str:
     """Return ingredient research, from the knowledge store if we have it, else from the web."""
-    cached = await db.get_ingredient(ingredient_name)
+    cached = await knowledge.get_research(ingredient_name)
     if cached:
         return f"Research for '{ingredient_name}' (from GlowRhythm knowledge base):\n{cached.summary}"
 
@@ -117,31 +128,23 @@ async def search_ingredient_info(ingredient_name: str) -> str:
             return f"No web results found for {ingredient_name}."
 
         summary = _format_results(results)
-        await db.save_ingredient(ingredient_name, summary, [r.get("url") for r in results[:3] if r.get("url")])
+        await knowledge.save_research(ingredient_name, summary, [r.get("url") for r in results[:3] if r.get("url")])
         return f"Web research for '{ingredient_name}':\n{summary}"
     except Exception as e:
         return f"Web search failed for {ingredient_name}: {str(e)}. Falling back to local knowledge."
 
 
-def check_ingredient_conflicts(ingredient_a: str, ingredient_b: str) -> str:
-    """Check conflicts database for two ingredients."""
-    a = ingredient_a.lower().strip()
-    b = ingredient_b.lower().strip()
-
-    for conflict in CONFLICTS_DB:
-        ca = conflict["ingredient_a"].lower()
-        cb = conflict["ingredient_b"].lower()
-        if (a in ca or ca in a) and (b in cb or cb in b):
-            return json.dumps(conflict)
-        if (a in cb or cb in a) and (b in ca or ca in b):
-            return json.dumps(conflict)
-
+async def check_ingredient_conflicts(ingredient_a: str, ingredient_b: str) -> str:
+    """Look the pair up by canonical ingredient, never by name similarity."""
+    verdict = await knowledge.check_pair(ingredient_a, ingredient_b)
+    if verdict:
+        return json.dumps(verdict)
     return json.dumps({
         "ingredient_a": ingredient_a,
         "ingredient_b": ingredient_b,
-        "severity": "none",
-        "reason": "No known conflict found between these ingredients.",
-        "recommendation": "Generally safe to use together."
+        "severity": "unknown",
+        "reason": "GlowRhythm has no record of this pair yet. It is not in the curated list and hasn't been researched.",
+        "recommendation": "If either ingredient is a strong active, research the pair and save the result with record_ingredient_conflict.",
     })
 
 
@@ -238,7 +241,12 @@ async def execute_tool(tool_name: str, tool_input: dict) -> str:
     if tool_name == "search_ingredient_info":
         return await search_ingredient_info(tool_input["ingredient_name"])
     elif tool_name == "check_ingredient_conflicts":
-        return check_ingredient_conflicts(tool_input["ingredient_a"], tool_input["ingredient_b"])
+        return await check_ingredient_conflicts(tool_input["ingredient_a"], tool_input["ingredient_b"])
+    elif tool_name == "record_ingredient_conflict":
+        return await knowledge.record_conflict(
+            tool_input["ingredient_a"], tool_input["ingredient_b"], tool_input["severity"],
+            tool_input["reason"], tool_input["recommendation"], tool_input.get("source_url"),
+        )
     elif tool_name == "get_product_recommendations":
         return await get_product_recommendations(
             tool_input["skin_type"],

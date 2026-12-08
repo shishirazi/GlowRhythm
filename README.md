@@ -103,15 +103,31 @@ Treating those as the same could tell someone a combination is safe when it isn'
 
 An embedding model turns a piece of text into a list of numbers, called a vector. GlowRhythm uses Voyage AI's `voyage-3.5-lite`, which produces 1,024 numbers per text. The model is trained so that texts with similar meaning get similar vectors.
 
-How close two vectors are is measured with **cosine similarity**, a score from -1 to 1. Identical texts score 1.0, close variants score high, and unrelated texts score much lower. Illustrative examples:
+How close two vectors are is measured with **cosine similarity**, a score from -1 to 1. Identical texts score 1.0, close variants score high, and unrelated texts score lower. These are real `voyage-3.5-lite` scores:
 
-```
-"CeraVe Hydrating Cleanser"  vs  "Cera Ve Hydrting Cleanser"     very high   (typo)
-"CeraVe Hydrating Cleanser"  vs  "CeraVe Foaming Cleanser"       high        (looks close, isn't the same)
-"CeraVe Hydrating Cleanser"  vs  "Paula's Choice BHA Exfoliant"  low
-```
+| Score | Pair | Actually the same? |
+|---|---|---|
+| 0.975 | Paula's Choice 2% BHA Liquid Exfoliant / Paulas Choice BHA Liquid Exfoliant 2% | yes |
+| 0.967 | CeraVe Hydrating Cleanser / CeraVe Hydrating Facial Cleanser | yes |
+| 0.964 | CeraVe Hydrating Cleanser / Cera Ve Hydrting Cleanser | yes (typos) |
+| 0.926 | The Ordinary Retinol 0.2% in Squalane / The Ordinary Retinol 1% in Squalane | **no** |
+| 0.888 | CeraVe Hydrating Cleanser / CeraVe Foaming Cleanser | **no** |
+| 0.819 | CeraVe Hydrating Cleanser / La Roche-Posay Toleriane Hydrating Cleanser | **no** |
 
-The second line is the important one. Embeddings measure how alike two pieces of text are, not whether they are the same product. That's why a high score is never enough on its own (see the next sections).
+For product names, the scores split well: same products scored 0.96 or more, different ones 0.93 or less. But different strengths of the same retinol scored 0.926, which is very close. Embeddings measure how alike two pieces of text are, not whether they are the same product. That's why a high score is never enough on its own, and every match also goes through the checks below.
+
+Ingredient names are a different story:
+
+| Score | Pair | Actually the same? |
+|---|---|---|
+| 0.833 | retinyl palmitate / retinyl propionate | **no** |
+| 0.830 | butylene glycol / propylene glycol | **no** |
+| 0.816 | niacinamid / niacinamide | yes (typo) |
+| 0.661 | retinol / retinal | **no** |
+| 0.646 | tocopheryl acetate / tocopherol | related, not the same |
+| 0.384 | ascorbyl glucoside / vitamin c | **no** |
+
+A misspelled ingredient scored *lower* than two genuinely different ingredients. Short chemical names don't give the model enough to tell them apart, so no cutoff separates the same from the different. That's why ingredients depend mainly on the curated list, and the embedding cutoff for ingredients is set so high (0.95) that it only accepts near-identical spellings.
 
 Vectors are stored in Postgres using the **pgvector** extension. pgvector adds a `vector` column type and a `<=>` operator that gives cosine distance (1 minus similarity). That lets a single SQL query find the closest stored products to a new name. When running locally on SQLite, vectors are stored as JSON text and compared in Python instead.
 
@@ -132,7 +148,7 @@ Embeddings only ever answer "is this a different spelling of something we alread
 
 Code: `knowledge.remember_products()`.
 
-**Step 1: normalise the name.** Lowercase it, strip punctuation, drop filler words ("the", "facial", "face", "skin", "with"...) and pack sizes ("236ml", "1oz"). Strengths with a `%` are kept. The brand is normalised the same way, with a leading "The" removed.
+**Step 1: normalise the name.** Lowercase it, strip punctuation, drop filler words ("the", "in", "facial", "face", "skin", "with"...) and pack sizes ("236ml", "1oz"). Strengths with a `%` are kept. The brand is normalised the same way, with a leading "The" removed.
 
 ```
 CeraVe  /  Hydrating Facial Cleanser 236ml   →   cerave  /  hydrating cleanser
@@ -143,7 +159,7 @@ The product's id is a hash of the normalised brand and name, so the first two in
 
 **Step 2: similarity search.** If there's no exact match, `"<brand> <name>"` is embedded and the five closest stored products are fetched with pgvector. A candidate is accepted only if **all** of these are true:
 
-1. Cosine similarity is at least `PRODUCT_MATCH_THRESHOLD` (default 0.90).
+1. Cosine similarity is at least `PRODUCT_MATCH_THRESHOLD` (default 0.94, between the lowest "same" score and the highest "different" score in the table above).
 2. The brands match after normalising. Either they're equal, one contains the other, or they're at least 85% alike letter by letter, which covers "CeraVe" vs "Cera Ve".
 3. The category is the same (cleanser, serum, and so on).
 4. The names don't each have a word the other lacks. "Hydrating" vs "Hydrting" is close enough to count as the same word. "Foaming" vs "Hydrating" is not, so those two are never merged. One name having extra words is fine ("Hydrating Cleanser" vs "Hydrating Gentle Cleanser"). Numbers must match exactly, so "0.2%" and "1%" stay apart.
@@ -169,7 +185,7 @@ Every ingredient name is turned into one canonical key. That key is what researc
    `"l-ascorbic acid"` → `vitamin c`, `"retinal"` → `retinaldehyde`, `"HA"` → `hyaluronic acid`.
 2. **Learned aliases.** Spellings matched by embedding on an earlier request, stored in `ingredient_aliases`.
 3. **Stored ingredients.** An ingredient seen before under exactly this name.
-4. **Similarity search.** The name is embedded and compared with every stored ingredient. It's accepted only at `INGREDIENT_MATCH_THRESHOLD` (default **0.95**). That cutoff is stricter than the one for products, because merging two different ingredients could hide a real conflict. Each accepted match is written to `ingredient_aliases` with its similarity score, so the next lookup is exact and every match can be checked later.
+4. **Similarity search.** The name is embedded and compared with every stored ingredient. It's accepted only at `INGREDIENT_MATCH_THRESHOLD` (default **0.95**). As the scores above show, embeddings can't reliably separate ingredient names, so this step rarely fires and is a safety net rather than the main mechanism. Merging two different ingredients could hide a real conflict, so the cutoff stays strict. To teach GlowRhythm a new spelling, add it to `ingredients.json`. Each accepted match is written to `ingredient_aliases` with its similarity score, so the next lookup is exact and every match can be checked later.
 5. **New ingredient.** If nothing matched, the name is stored as a new ingredient with its embedding. The next time it appears, step 3 finds it.
 
 For curated ingredients, the text that gets embedded includes their other names ("Retinaldehyde (retinal); also called retinal"), which gives new spellings more to match against.
@@ -267,7 +283,7 @@ What's lost is typo tolerance ("Hydrting") and recognising unlisted spellings of
 
 ### Tuning and checking matches
 
-Both cutoffs start conservative and should be checked against real data:
+The cutoffs are based on a small set of test pairs (the tables above). Check them against real data as it comes in:
 
 ```sql
 -- every ingredient spelling matched by similarity, weakest first
@@ -341,7 +357,7 @@ Backend (`backend/.env`):
 | `VOYAGE_API_KEY` | recommended | Embeddings for product and ingredient matching |
 | `DATABASE_URL` | in production | Postgres connection string. Needs the `vector` extension, which Neon supports |
 | `FRONTEND_URL` | in production | Deployed frontend URL(s), comma-separated, for CORS |
-| `PRODUCT_MATCH_THRESHOLD` | no | Similarity needed to treat two product names as the same (default 0.90) |
+| `PRODUCT_MATCH_THRESHOLD` | no | Similarity needed to treat two product names as the same (default 0.94) |
 | `INGREDIENT_MATCH_THRESHOLD` | no | Same for ingredient names (default 0.95) |
 | `EMBEDDING_MODEL` | no | Voyage model (default `voyage-3.5-lite`) |
 | `INGREDIENT_TTL_DAYS`, `RECOMMENDATION_TTL_DAYS`, `ANALYSIS_TTL_DAYS` | no | How long stored research stays fresh (90, 30, 30) |
@@ -397,6 +413,7 @@ The backend checks on startup that every conflict refers to a known ingredient o
 ## Limitations
 
 - GlowRhythm is not medical advice. Check with a dermatologist before starting strong actives.
-- The similarity cutoffs haven't been tuned on real Voyage scores yet. Review the matches with the queries above once real data comes in.
+- The similarity cutoffs are based on a small set of test pairs. Review the matches with the queries above once real data comes in.
+- Voyage accounts without a payment method are limited to about 3 requests per minute. Past that, matching falls back to exact names until the limit resets. Add a payment method before real traffic arrives.
 - Conflicts the agent saves come from web sources, not from a reviewed list. They're labelled as research, and the curated list always wins.
 - Ingredient lists typed by users aren't checked. A list read from a label or product page replaces one typed by hand.

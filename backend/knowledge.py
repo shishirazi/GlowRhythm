@@ -33,7 +33,7 @@ log = logging.getLogger("glowrhythm.knowledge")
 # Cosine similarity needed before two names count as the same thing.
 # Ingredients are strict because a wrong merge can hide a real conflict.
 INGREDIENT_MATCH_THRESHOLD = float(os.getenv("INGREDIENT_MATCH_THRESHOLD", "0.95"))
-PRODUCT_MATCH_THRESHOLD = float(os.getenv("PRODUCT_MATCH_THRESHOLD", "0.90"))
+PRODUCT_MATCH_THRESHOLD = float(os.getenv("PRODUCT_MATCH_THRESHOLD", "0.94"))
 
 DATA = Path(__file__).parent / "data"
 SEVERITY_RANK = {"high": 3, "medium": 2, "low": 1, "none": 0}

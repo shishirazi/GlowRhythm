@@ -282,7 +282,7 @@ def brand_key(brand: str) -> str:
 
 # Words that don't tell one product from another, and pack sizes. Strengths like
 # "1%" are kept: Retinol 0.2% and Retinol 1% are different products.
-NAME_FILLER = {"the", "a", "an", "and", "with", "for", "of", "by", "face", "facial", "skin", "skincare", "new"}
+NAME_FILLER = {"the", "a", "an", "and", "in", "with", "for", "of", "by", "face", "facial", "skin", "skincare", "new"}
 _PACK_SIZE = re.compile(r"^\d+(\.\d+)?(ml|oz|g|fl|floz)?$")
 
 
